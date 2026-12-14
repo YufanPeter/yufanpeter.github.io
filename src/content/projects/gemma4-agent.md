@@ -3,7 +3,7 @@ title: "Gemma 4 Developer Agent"
 subtitle: "Declarative ADK Coding Agent & Eval Triage"
 summary: "Declarative ADK software-engineering agent for the Kaggle Gemma 4 Developer Agent competition, backed by a 60-task stratified harness and failure-triage pipeline."
 order: 4
-featured: true
+featured: false
 period: "2026"
 category: "AI Agents"
 tags: ["Coding Agent", "ADK", "Evaluation", "Triage"]
@@ -19,9 +19,9 @@ metrics:
     label: "Fingerprint Validated"
 repoUrl: "https://github.com/YufanPeter/Gemma-4-Developer-Agent"
 highlights:
-  - "Structured declarative ADK submission (`agent.yaml`, sub-agents, prompts, and skills) evaluated on the `swegemma` harness."
-  - "Built a deterministic 60-task stratified dev benchmark across `fastapi`, `rich`, `requests`, and `httpx`."
-  - "Created `triage.py`, `trace_stats.py`, and `refdiff.py` to separate reasoning failures, budget exhaustion, and reference patch divergence."
+  - "Structured declarative ADK submission (agent.yaml, sub-agents, prompts, and skills) evaluated on the swegemma harness."
+  - "Built a deterministic 60-task stratified dev benchmark across fastapi, rich, requests, and httpx."
+  - "Created triage.py, trace_stats.py, and refdiff.py to separate reasoning failures, budget exhaustion, and reference patch divergence."
 ---
 
 ## Overview

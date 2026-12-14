@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { PROFILE } from '../../data/profile';
 
 export async function getStaticPaths() {
-  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  const projects = (await getCollection('projects', (p) => p.data.featured)).sort((a, b) => a.data.order - b.data.order);
   return projects.map((project, index) => ({
     params: { id: project.id },
     props: {
@@ -21,7 +21,7 @@ const { Content } = await render(project);
 ---
 
 <BaseLayout title={`${data.title} — ${PROFILE.displayName}`} description={data.summary}>
-  <article class="mx-auto max-w-4xl px-5 py-12 sm:px-10 sm:py-16">
+  <article class="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
     <div class="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-[var(--ink-faint)]">
       <a
         href="/projects"
@@ -34,18 +34,13 @@ const { Content } = await render(project);
     </div>
 
     <header class="mt-6 pb-8 border-b border-[var(--border)]">
-      {data.award && (
-        <div class="mb-3 inline-flex items-center gap-1.5 rounded-[4px] border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">
-          <span aria-hidden="true">★</span>
-          <span>{data.award}</span>
-        </div>
-      )}
 
       <h1 class="text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
         {data.title}
       </h1>
-      <p class="mt-1 font-mono text-sm text-[var(--accent)]">{data.subtitle}</p>
-      <p class="mt-4 text-[15px] leading-7 text-[var(--ink-muted)]">{data.summary}</p>
+      {data.context && <p class="mt-1 text-sm text-[var(--ink-faint)]">{data.context}</p>}
+      {data.subtitle && <p class="mt-1 font-mono text-sm text-[var(--accent)]">{data.subtitle}</p>}
+      <p class="mt-4 text-[15px] leading-7 text-[var(--ink-muted)]">{data.award && <span class="font-semibold text-[var(--accent)]">{data.award}. </span>}{data.summary}</p>
 
       <div class="mt-6 flex flex-wrap items-center gap-3">
         <a

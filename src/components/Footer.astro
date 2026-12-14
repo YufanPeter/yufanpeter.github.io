@@ -4,25 +4,12 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="border-t border-[var(--border)]">
-  <div class="mx-auto flex max-w-4xl flex-col gap-3 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-10 font-mono text-[11px] text-[var(--ink-faint)]">
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <span>© {year} {PROFILE.name}</span>
-      <span>·</span>
-      <span>{PROFILE.coordinates}</span>
-    </div>
+  <div class="mx-auto flex max-w-3xl flex-col gap-2 px-5 py-8 text-sm text-[var(--ink-faint)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
+    <span>© {year} {PROFILE.name}</span>
     <div class="flex items-center gap-4">
-      <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)] transition-colors">
-        GitHub ↗
-      </a>
-      <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)] transition-colors">
-        LinkedIn ↗
-      </a>
-      <a href={`mailto:${PROFILE.email}`} class="hover:text-[var(--ink)] transition-colors">
-        Email ↗
-      </a>
-      <a href="#top" class="hover:text-[var(--ink)] transition-colors">
-        Top ↑
-      </a>
+      <a href={`mailto:${PROFILE.email}`} class="hover:text-[var(--ink)] transition-colors">Email</a>
+      <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)] transition-colors">GitHub</a>
+      <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)] transition-colors">LinkedIn</a>
     </div>
   </div>
 </footer>

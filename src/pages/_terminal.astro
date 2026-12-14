@@ -1,0 +1,528 @@
+---
+// Style preview: the homepage content presented as a terminal session.
+import { getCollection } from 'astro:content';
+import { PROFILE, EXPERIENCE, EDUCATION, PUBLICATION } from '../data/profile';
+
+const projects = (await getCollection('projects', (p) => p.data.featured)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const prompt = 'yufan@ucsd:~$';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{PROFILE.displayName} — ~/</title>
+    <meta name="description" content={PROFILE.headline} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <style is:global>
+      :root {
+        --bg: #0b0e14;
+        --panel: #0f131b;
+        --line: #1f2633;
+        --fg: #c9d1d9;
+        --dim: #6e7681;
+        --green: #7ee787;
+        --blue: #79c0ff;
+        --cyan: #56d4dd;
+        --yellow: #e3b341;
+        --purple: #d2a8ff;
+        --red: #ff7b72;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 14.5px;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        min-height: 100vh;
+        padding: 40px 16px 80px;
+        background-image: radial-gradient(rgba(126, 231, 135, 0.05) 1px, transparent 1px);
+        background-size: 24px 24px;
+      }
+      ::selection {
+        background: rgba(121, 192, 255, 0.3);
+      }
+      a {
+        color: var(--blue);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .window {
+        max-width: 860px;
+        margin: 0 auto;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+        box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.02);
+        overflow: hidden;
+      }
+      .titlebar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 16px;
+        border-bottom: 1px solid var(--line);
+        background: #0d1118;
+        color: var(--dim);
+        font-size: 12px;
+      }
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+      .titlebar .title {
+        flex: 1;
+        text-align: center;
+        margin-right: 52px;
+      }
+      .screen {
+        padding: 22px 26px 30px;
+      }
+
+      .cmd {
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      #log > section + section,
+      #log + .repl {
+        margin-top: 24px;
+      }
+      .kw {
+        color: var(--purple);
+      }
+      .ps {
+        color: var(--green);
+        margin-right: 0.6ch;
+      }
+      .out {
+        margin-top: 6px;
+      }
+      .dim {
+        color: var(--dim);
+      }
+      .hl {
+        color: #f0f6fc;
+        font-weight: 500;
+      }
+
+      .whoami {
+        display: flex;
+        gap: 22px;
+        align-items: center;
+      }
+      .whoami img {
+        width: 116px;
+        height: 138px;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        filter: grayscale(0.25) contrast(1.05);
+      }
+      .name {
+        font-size: clamp(28px, 6vw, 44px);
+        font-weight: 700;
+        line-height: 1.1;
+        color: #f0f6fc;
+        letter-spacing: -0.02em;
+      }
+      .name span {
+        color: var(--green);
+      }
+      .links {
+        margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+      }
+
+      .rows {
+        display: grid;
+        gap: 14px;
+      }
+      .row-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0 16px;
+      }
+      .tag {
+        color: var(--yellow);
+      }
+      .status::before {
+        content: '●';
+        color: var(--green);
+        margin-right: 0.8ch;
+        animation: blink-soft 1.6s ease-in-out infinite;
+      }
+
+      .cursor {
+        display: inline-block;
+        width: 0.6em;
+        height: 1.15em;
+        vertical-align: -0.2em;
+        background: var(--green);
+        animation: blink 1s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      @keyframes blink-soft {
+        50% {
+          opacity: 0.35;
+        }
+      }
+
+      .repl {
+        display: flex;
+        align-items: center;
+      }
+      .repl input {
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+        border: 0;
+        outline: 0;
+        color: var(--fg);
+        font: inherit;
+        caret-color: var(--green);
+      }
+      .hint {
+        margin-top: 4px;
+        font-size: 12px;
+        color: var(--dim);
+      }
+      .skip {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        padding: 6px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #0d1118;
+        color: var(--dim);
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .skip:hover {
+        color: var(--fg);
+      }
+
+      /* Playback: blocks are hidden until the typing reaches them (only when JS runs) */
+      .js .playing .block {
+        display: none;
+      }
+      .js .playing .block.shown {
+        display: block;
+      }
+      .js .playing .out {
+        opacity: 0;
+        transform: translateY(4px);
+        transition: opacity 0.35s ease, transform 0.35s ease;
+      }
+      .js .playing .out.shown {
+        opacity: 1;
+        transform: none;
+      }
+
+      @media (max-width: 600px) {
+        body {
+          padding: 0 0 60px;
+          font-size: 13px;
+        }
+        .window {
+          border-radius: 0;
+          border-left: 0;
+          border-right: 0;
+        }
+        .screen {
+          padding: 18px 16px 26px;
+        }
+        .whoami {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="window">
+      <div class="titlebar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e"></span>
+        <span class="dot" style="background:#28c840"></span>
+        <span class="title">yufan@ucsd — ~ — zsh</span>
+      </div>
+
+      <main class="screen" id="screen">
+        <div id="log">
+          <section class="block" data-section="whoami">
+            <div class="cmd"><span class="ps">{prompt}</span><span data-type>whoami</span></div>
+            <div class="out whoami">
+              <img src={PROFILE.avatar} alt={PROFILE.displayName} width="116" height="138" />
+              <div>
+                <div class="name">Yufan Shi<span>_</span></div>
+                <div class="links">
+                  <a href={`mailto:${PROFILE.email}`}>[email]</a>
+                  <a href={PROFILE.github} target="_blank" rel="noopener noreferrer">[github]</a>
+                  <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer">[linkedin]</a>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="block" data-section="about">
+            <div class="cmd"><span class="ps">{prompt}</span><span data-type>cat about.md</span></div>
+            <div class="out">
+              <p style="margin:0">
+                Hi, I'm <span class="hl">Yufan Shi</span>, an M.S. student in Electrical and Computer Engineering at <span class="hl">UC San Diego</span>.
+                My interests center on <span class="kw">Agentic AI</span>, <span class="kw">Agentic Systems</span>, <span class="kw">Agent Infrastructure</span>, and <span class="kw">AI Applications</span>.
+              </p>
+              <p style="margin:10px 0 0">
+                Previously, I interned at <span class="hl">Microsoft</span>, building multi-agent systems and agent benchmarks.
+              </p>
+              <p class="status" style="margin:10px 0 0">
+                I'm actively seeking <span style="color:var(--green)">2027 new grad</span> opportunities.
+              </p>
+            </div>
+          </section>
+
+          <section class="block" data-section="experience">
+            <div class="cmd"><span class="ps">{prompt}</span><span data-type>ls -l experience/</span></div>
+            <div class="out rows">
+              {
+                EXPERIENCE.map((exp) => (
+                  <div>
+                    <div class="row-head">
+                      <span>
+                        <span style="color:var(--blue)">{exp.company}/</span> <span class="dim">·</span> {exp.role}
+                      </span>
+                      <span class="dim">{exp.period}</span>
+                    </div>
+                    <div class="dim">  └─ {exp.summary}</div>
+                  </div>
+                ))
+              }
+            </div>
+          </section>
+
+          <section class="block" data-section="projects">
+            <div class="cmd"><span class="ps">{prompt}</span><span data-type>ls projects/</span></div>
+            <div class="out rows">
+              {
+                projects.map(({ data }) => (
+                  <div>
+                    <div class="row-head">
+                      <span>
+                        <a href={data.repoUrl} target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">
+                          {data.title}
+                          {data.subtitle && ` — ${data.subtitle}`}
+                        </a>
+                        {data.context && <span class="dim"> ({data.context})</span>}
+                      </span>
+                      <span class="dim">{data.period}</span>
+                    </div>
+                    {data.award && <div class="tag"># {data.award}</div>}
+                    <div class="dim">  └─ {data.summary}</div>
+                  </div>
+                ))
+              }
+            </div>
+          </section>
+
+          <section class="block" data-section="publication">
+            <div class="cmd"><span class="ps">{prompt}</span><span data-type>cat publication.bib</span></div>
+            <div class="out">
+              <span style="color:var(--purple)">@article</span>{'{'}<span class="dim">shi2026ondevice,</span><br />
+              &nbsp;&nbsp;title = <a href={PUBLICATION.url} target="_blank" rel="noopener noreferrer">{`{${PUBLICATION.title}}`}</a>,<br />
+              &nbsp;&nbsp;journal = <span class="hl">{`{${PUBLICATION.venue}}`}</span>, year = {PUBLICATION.year}<br />
+              {'}'}
+            </div>
+          </section>
+
+          <section class="block" data-section="education">
+            <div class="cmd"><span class="ps">{prompt}</span><span data-type>cat education.txt</span></div>
+            <div class="out rows">
+              {
+                EDUCATION.map((edu) => (
+                  <div>
+                    <div class="row-head">
+                      <span class="hl">{edu.school}</span>
+                      <span class="dim">{edu.period}</span>
+                    </div>
+                    <div>{edu.degree}</div>
+                    <div class="dim">{edu.details}</div>
+                  </div>
+                ))
+              }
+            </div>
+          </section>
+        </div>
+
+        <div class="repl block" id="repl">
+          <span class="ps">{prompt}</span>
+          <input id="input" type="text" autocomplete="off" spellcheck="false" aria-label="Type a command" />
+        </div>
+        <span class="cursor" id="cursor" aria-hidden="true"></span>
+        <div class="hint block" id="hint">type <span style="color:var(--fg)">help</span> and press enter</div>
+      </main>
+    </div>
+
+    <button class="skip" id="skip" type="button" hidden>skip ⏭</button>
+
+    <script is:inline>
+      (() => {
+        const screen = document.getElementById('screen');
+        const log = document.getElementById('log');
+        const blocks = [...screen.querySelectorAll('.block')];
+        const input = document.getElementById('input');
+        const cursor = document.getElementById('cursor');
+        const skip = document.getElementById('skip');
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+        let skipped = reduced;
+
+        const showAll = () => {
+          skipped = true;
+          screen.classList.remove('playing');
+          blocks.forEach((b) => b.classList.add('shown'));
+          screen.querySelectorAll('.out').forEach((o) => o.classList.add('shown'));
+          screen.querySelectorAll('[data-type]').forEach((t) => (t.textContent = t.dataset.full));
+          skip.hidden = true;
+          cursor.remove();
+          input.focus({ preventScroll: true });
+        };
+
+        // Remember each command's text, then play the session back
+        screen.querySelectorAll('[data-type]').forEach((t) => (t.dataset.full = t.textContent));
+
+        const play = async () => {
+          screen.classList.add('playing');
+          skip.hidden = false;
+          for (const block of blocks) {
+            if (skipped) return;
+            block.classList.add('shown');
+            const typed = block.querySelector('[data-type]');
+            const out = block.querySelector('.out');
+            if (typed) {
+              const full = typed.dataset.full;
+              typed.textContent = '';
+              typed.after(cursor);
+              await sleep(260);
+              for (const ch of full) {
+                if (skipped) return;
+                typed.textContent += ch;
+                if (ch === full[0]) cursor.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                await sleep(28 + Math.random() * 40);
+              }
+              await sleep(180);
+            }
+            if (out) out.classList.add('shown');
+            cursor.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            await sleep(out ? 380 : 0);
+          }
+          showAll();
+        };
+
+        if (reduced) showAll();
+        else play();
+
+        skip.addEventListener('click', showAll);
+        window.addEventListener('keydown', (e) => {
+          if (!skipped && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            skip.click();
+          }
+        });
+
+        // A tiny shell: re-show sections, open links, clear
+        const sections = {};
+        log.querySelectorAll('[data-section]').forEach((s) => (sections[s.dataset.section] = s));
+        const files = {
+          'about.md': 'about',
+          'publication.bib': 'publication',
+          'education.txt': 'education',
+        };
+        const echo = (cmd, html) => {
+          const el = document.createElement('section');
+          el.innerHTML = `<div class="cmd"><span class="ps">yufan@ucsd:~$</span></div>`;
+          el.querySelector('.cmd').append(document.createTextNode(cmd));
+          if (html) {
+            const out = document.createElement('div');
+            out.className = 'out';
+            if (typeof html === 'string') out.innerHTML = html;
+            else out.append(html);
+            el.append(out);
+          }
+          log.append(el);
+        };
+        const cloneOut = (name) => sections[name].querySelector('.out').cloneNode(true);
+        const open = (url) => window.open(url, '_blank', 'noopener');
+
+        const run = (raw) => {
+          const cmd = raw.trim();
+          const [head, ...rest] = cmd.split(/\s+/);
+          const arg = rest.join(' ').replace(/\/$/, '');
+          if (!cmd) return echo('');
+          if (head === 'clear') return (log.innerHTML = '');
+          if (head === 'help')
+            return echo(
+              cmd,
+              '<span class="dim">commands:</span> whoami · ls [experience|projects] · cat [about.md|publication.bib|education.txt] · open [github|linkedin|email] · clear',
+            );
+          if (head === 'whoami') return echo(cmd, cloneOut('whoami'));
+          if (head === 'ls' && !arg)
+            return echo(cmd, '<span style="color:var(--blue)">experience/  projects/</span>  about.md  publication.bib  education.txt');
+          if (head === 'ls' && sections[arg]) return echo(cmd, cloneOut(arg));
+          if (head === 'cat' && files[arg]) return echo(cmd, cloneOut(files[arg]));
+          if (head === 'open' && arg === 'github') return echo(cmd), open('https://github.com/YufanPeter');
+          if (head === 'open' && arg === 'linkedin') return echo(cmd), open('https://www.linkedin.com/in/yufan-shi/');
+          if (head === 'open' && arg === 'email') return echo(cmd), (location.href = 'mailto:peteryufan28@gmail.com');
+          echo(cmd, `<span style="color:var(--red)">zsh: command not found:</span> `);
+          log.lastElementChild.querySelector('.out').append(document.createTextNode(head));
+        };
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          run(input.value);
+          input.value = '';
+          document.getElementById('repl').scrollIntoView({ block: 'end' });
+        });
+        screen.addEventListener('click', (e) => {
+          if (skipped && !e.target.closest('a') && !window.getSelection().toString()) input.focus({ preventScroll: true });
+        });
+      })();
+    </script>
+  </body>
+</html>

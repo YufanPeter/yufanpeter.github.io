@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectRow from '../../components/ProjectRow.astro';
+import ProjectFilter from '../../components/ProjectFilter.astro';
+import { PROFILE } from '../../data/profile';
+
+const allProjects = (await getCollection('projects', (p) => p.data.featured)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const categories = ['All', ...new Set(allProjects.map((p) => p.data.category))];
+---
+
+<BaseLayout
+  title={`Projects — ${PROFILE.displayName}`}
+  description="Engineering portfolio of AI agents, KV-cache serving, multimodal retrieval, Triton kernels, and machine learning systems."
+>
+  <div class="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
+    <header>
+      <h1 class="text-3xl font-bold tracking-tight text-[var(--ink)]">
+        Projects
+      </h1>
+      <p class="mt-2 text-sm leading-6 text-[var(--ink-muted)]">
+        Selected systems and research case studies across agent serving, multi-agent orchestration, hybrid retrieval, and kernel verification.
+      </p>
+    </header>
+
+    <ProjectFilter categories={categories} />
+
+    <div class="mt-6 space-y-8">
+      {allProjects.map((project) => <ProjectRow project={project} />)}
+    </div>
+  </div>
+</BaseLayout>

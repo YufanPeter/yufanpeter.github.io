@@ -1,41 +1,43 @@
 ---
-title: "FlagGems & PR Review Skill"
-subtitle: "Triton GPU Operators & Automated PR Verification"
-summary: "Open-source Triton operator contributions to FlagGems (10 merged PRs) alongside an automated 8-script PR review, CI triage, and safe fix workflow skill."
+title: "FlagGems"
+subtitle: "Open-Source Triton Operator Library · BAAI"
+summary: "Open-source contributor to BAAI's FlagGems (1.1k stars), a cross-hardware Triton operator library for LLMs — 16 merged PRs on GPU kernels, tests, and benchmarks, 1.2× faster than PyTorch CUDA kernels."
 order: 5
 featured: true
-period: "2026"
+orgLogo: "/images/flagos.png"
+orgLogoInvertDark: true
+period: "Jul 2026"
 category: "Systems & Infra"
-tags: ["Triton", "GPU Kernels", "Developer Tools", "Agent Skill"]
-stack: ["Triton", "PyTorch", "Python 3.11", "GitHub CLI", "Agent Skill"]
+tags: ["Triton", "GPU Kernels", "Open Source", "PyTorch"]
+stack: ["Triton", "PyTorch", "CUDA", "Python", "pytest"]
 metrics:
-  - value: "10"
-    label: "Merged FlagGems PRs"
-  - value: "8"
-    label: "Automated Check/Fix Scripts"
-  - value: "5-Stage"
-    label: "Approve-Before-Fix Loop"
-  - value: "Multi-Chip"
-    label: "CUDA-Agnostic Checks"
-repoUrl: "https://github.com/YufanPeter/FlagGems-PR-Review"
+  - value: "16"
+    label: "Merged PRs"
+  - value: "1.2×"
+    label: "Speedup vs PyTorch CUDA"
+  - value: "1.1k"
+    label: "Repo Stars"
+  - value: "20+"
+    label: "Issues Found in 200 PRs"
+repoUrl: "https://github.com/flagos-ai/FlagGems"
 secondaryRepoUrl: "https://github.com/flagos-ai/FlagGems/pulls?q=is%3Apr+author%3AYufanPeter"
-secondaryRepoLabel: "View FlagGems PRs"
+secondaryRepoLabel: "My PRs"
 highlights:
-  - "Implemented and migrated PyTorch/ATen operators in Triton for FlagGems (10 merged PRs, 16 authored PRs across normalization, activation, and elementwise ops)."
-  - "Built an automated PR review toolset catching `is_cuda` cross-chip violations, hardcoded `tl.arange` block sizes, invalid `skipif` markers, and CI op failures."
-  - "Packaged into a human-in-the-loop Claude skill enforcing `detect → propose → approve → fix → verify` in isolated temporary clones."
+  - "Merged 16 PRs on Triton GPU kernels, tests, and benchmarks across normalization, activation, and elementwise ops, achieving 1.2× speedup over PyTorch CUDA kernels."
+  - "Implemented new fused/normalization kernels (e.g. _batch_norm_with_update, _addmm_activation) and migrated core operators into modular ops/ layouts."
+  - "Built a PR review agent skill pairing static checks with agent diagnosis and sandboxed fixes, surfacing 20+ issues across 200 PRs."
 ---
 
-## Open-Source Triton Contributions (`FlagGems`)
+## Triton Kernel Contributions
 
-Contributed 16 pull requests (10 merged) to [`flagos-ai/FlagGems`](https://github.com/flagos-ai/FlagGems), a cross-hardware Triton operator library for large language models:
+Merged 16 pull requests to [`flagos-ai/FlagGems`](https://github.com/flagos-ai/FlagGems), a cross-hardware Triton operator library for large language models:
 
 - Implemented new Triton kernels for fused/normalization operators including `_batch_norm_with_update`, `_batch_norm_with_update_functional`, `_batch_norm_impl_index`, `_addmm_activation`, and `_assert_tensor_metadata`.
 - Migrated and refactored core operators (`_log_softmax_backward_data`, `absolute_`, `arccosh`, `hardsigmoid`, `hardswish`, `hardtanh`, `take`, `log_`, `sign`, `sgn`) into modular `ops/` layouts.
 
-## Automated PR Review Automation (`FlagGems-PR-Review`)
+## PR Review Agent Skill
 
-To scale review quality across high-volume kernel PRs, I built a deterministic static/CI verification suite and wrapped it in an interactive agent skill:
+To scale review quality across high-volume kernel PRs, I built [`FlagGems-PR-Review`](https://github.com/YufanPeter/FlagGems-PR-Review): a deterministic static/CI verification suite wrapped in an interactive agent skill, which surfaced 20+ issues across 200 PRs:
 
 | Script | Verification / Automation Scope |
 | :--- | :--- |

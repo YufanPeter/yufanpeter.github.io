@@ -2,12 +2,12 @@ export interface ExperienceItem {
   company: string;
   role: string;
   period: string;
-  location: string;
   logo: string;
+  /** Invert in dark mode for black-on-transparent logos. */
   invertDark?: boolean;
+  /** Inset solid square logos so they match the visual weight of round crests. */
+  inset?: boolean;
   summary: string;
-  highlights: string[];
-  tags: string[];
 }
 
 export interface EducationItem {
@@ -22,13 +22,7 @@ export interface EducationItem {
 export const PROFILE = {
   name: 'Yufan Shi',
   displayName: 'Yufan Shi',
-  monogram: 'YS',
-  role: 'M.S. in ECE',
-  affiliation: 'UC San Diego',
-  coordinates: '32.88°N 117.23°W',
-  location: 'San Diego, CA',
-  headline: 'AI agents, serving systems, and multimodal retrieval.',
-  bio: "I'm a graduate student in Electrical and Computer Engineering at UC San Diego and a former SWE / AI Application Intern at Microsoft. Most of my work sits between agent orchestration and system reliability — KV-cache management under memory budgets, hybrid retrieval, and deterministic evaluation harnesses.",
+  headline: 'M.S. ECE student at UC San Diego working on agentic AI, agentic systems, agent infrastructure, and AI applications.',
   email: 'peteryufan28@gmail.com',
   github: 'https://github.com/YufanPeter',
   linkedin: 'https://www.linkedin.com/in/yufan-shi/',
@@ -39,46 +33,27 @@ export const PROFILE = {
 export const EXPERIENCE: ExperienceItem[] = [
   {
     company: 'Microsoft',
-    role: 'Apps Development Intern',
-    period: '2026',
-    location: 'Autonomous Agents & Evaluation',
+    role: 'Software Engineer Intern · Windows 365',
+    period: 'Aug – Oct 2026',
     logo: '/images/microsoft.svg',
-    summary:
-      'Worked on an AI-native autonomous deployment agent system and an Agentic Readiness Benchmark for production engineering workflows.',
-    highlights: [
-      'Designed agent workflows and reliability checks for AI-native autonomous deployment pipelines.',
-      'Contributed to the Agentic Readiness Benchmark to evaluate multi-step agent execution and operational safety.',
-    ],
-    tags: ['Autonomous Agents', 'Agent Evaluation', 'AI Systems'],
-  },
-  {
-    company: 'Microsoft',
-    role: 'Software Engineer Intern',
-    period: 'Mar 2026 – 2026',
-    location: 'AIOps & Multi-Agent RCA',
-    logo: '/images/microsoft.svg',
-    summary:
-      'Built a hierarchical multi-agent root cause analysis (RCA) system for cloud incidents.',
-    highlights: [
-      'Split incident attribution across specialist change-signal agents feeding an aggregation layer that synthesizes the root-cause hypothesis.',
-      'Added historical incident retrieval, confidence filtering, caching, fallbacks, and a reviewer verification pass — reducing problematic RCA samples by ~10% and lifting pass rate by ~30%.',
-    ],
-    tags: ['Multi-Agent', 'AIOps', 'RAG', 'Reliability'],
+    inset: true,
+    summary: 'Agentic readiness benchmark for 80+ Azure DevOps repos, scored by multi-LLM judges.',
   },
   {
     company: 'FlagOS Community',
-    role: 'Open Source Contributor',
-    period: 'Jul – Aug 2026',
-    location: 'BAAI · Triton GPU Operators',
+    role: 'Open Source Contributor · BAAI FlagGems',
+    period: 'Jul 2026',
     logo: '/images/flagos.png',
     invertDark: true,
-    summary:
-      'Contributed cross-chip Triton GPU operators to FlagGems and built automated PR review tooling for kernel verification.',
-    highlights: [
-      'Authored 16 pull requests (10 merged) implementing Triton kernels (_batch_norm_with_update, _addmm_activation, _assert_tensor_metadata) and operator migrations.',
-      'Built FlagGems-PR-Review, an 8-script static/CI verification suite and interactive review skill checking cross-chip portability, Triton block sizes, and CI failures.',
-    ],
-    tags: ['Triton', 'PyTorch', 'GPU Kernels', 'Open Source'],
+    summary: 'Merged 16 PRs of Triton GPU kernels, 1.2× faster than PyTorch CUDA kernels.',
+  },
+  {
+    company: 'Microsoft',
+    role: 'Apps Development Intern · M365',
+    period: 'Mar – Jun 2026',
+    logo: '/images/microsoft.svg',
+    inset: true,
+    summary: 'Multi-agent incident root cause analysis, raising Top-3 hit rate from 40% to ~85%.',
   },
 ];
 
@@ -87,7 +62,7 @@ export const EDUCATION: EducationItem[] = [
     school: 'University of California San Diego',
     shortName: 'UCSD',
     degree: 'M.S. in Electrical and Computer Engineering',
-    period: '2025 – 2027',
+    period: 'Sep 2025 – Mar 2027',
     details: 'GPA 3.7 / 4.0',
     logo: '/images/ucsd-seal.svg',
   },
@@ -95,8 +70,8 @@ export const EDUCATION: EducationItem[] = [
     school: 'University of Liverpool',
     shortName: 'Liverpool',
     degree: 'B.S. in Computer Science',
-    period: '2021 – 2025',
-    details: 'GPA 3.76 / 4.0 · Top 10% Academic Scholarship',
+    period: 'Sep 2021 – Jun 2025',
+    details: 'GPA 3.8 / 4.0 · Academic Achievement Award (Top 10%)',
     logo: '/images/liverpool-crest.svg',
   },
 ];

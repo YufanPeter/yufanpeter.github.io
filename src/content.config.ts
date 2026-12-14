@@ -6,7 +6,9 @@ const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
-    subtitle: z.string(),
+    subtitle: z.string().optional(),
+    /** Short qualifier shown after the title, e.g. "Individual Project". */
+    context: z.string().optional(),
     summary: z.string(),
     order: z.number(),
     featured: z.boolean().default(true),
@@ -21,6 +23,9 @@ const projects = defineCollection({
       })
     ),
     award: z.string().optional(),
+    /** Logo of the organization the project is associated with (school, competition, OSS org). */
+    orgLogo: z.string().optional(),
+    orgLogoInvertDark: z.boolean().optional(),
     repoUrl: z.url(),
     secondaryRepoUrl: z.url().optional(),
     secondaryRepoLabel: z.string().optional(),

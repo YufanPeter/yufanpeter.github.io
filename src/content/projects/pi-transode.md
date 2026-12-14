@@ -3,7 +3,7 @@ title: "PI-TransODE"
 subtitle: "Physics-Informed Continuous-Time Forecasting"
 summary: "Empirical study of Neural ODEs, Time-aware Transformers, and Clausius–Clapeyron physics-informed losses on irregularly sampled climate time series."
 order: 6
-featured: true
+featured: false
 period: "2026"
 category: "Research & ML"
 tags: ["Neural ODE", "Time Series", "Physics-Informed ML", "PyTorch"]

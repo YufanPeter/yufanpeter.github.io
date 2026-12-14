@@ -2,15 +2,8 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@property --r {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-
 :root {
   --bg: #ffffff;
-  --bg-sidebar: #f4f7fb;
   --bg-subtle: #f8fafc;
   --border: #e2e8f0;
   --border-strong: #cbd5e1;
@@ -20,13 +13,13 @@
   --accent: #2f5fc8;
   --accent-soft: rgba(47, 95, 200, 0.1);
   --accent-sweep: rgba(47, 95, 200, 0.14);
-  --sp: 0;
-  --s: 0;
+  --glow: rgba(47, 95, 200, 0.13);
+  --grid-dot: rgba(15, 23, 42, 0.09);
+  --shadow: rgba(15, 23, 42, 0.35);
 }
 
 .dark {
   --bg: #07080a;
-  --bg-sidebar: #0b0d12;
   --bg-subtle: #0f1218;
   --border: #1e222d;
   --border-strong: #2d3343;
@@ -36,11 +29,15 @@
   --accent: #8fb0ff;
   --accent-soft: rgba(143, 176, 255, 0.12);
   --accent-sweep: rgba(143, 176, 255, 0.18);
+  --glow: rgba(143, 176, 255, 0.12);
+  --grid-dot: rgba(241, 245, 249, 0.07);
+  --shadow: rgba(0, 0, 0, 0.7);
 }
 
 @theme {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
@@ -85,49 +82,255 @@ html.theme-animating::view-transition-new(root) {
   z-index: 2;
 }
 
-/* Top navigation progress bar driven by --sp */
-.nav-progress-track {
+/* Section headings: serif display title with an index number, over a full-width rule */
+.section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-family: var(--font-serif);
+  font-size: 2.6rem;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.section-num {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  transform: translateY(-0.9rem);
+}
+
+.section-rule {
+  position: relative;
+  padding-bottom: 0.5rem;
+}
+
+.section-rule::after {
+  content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
-  height: 2px;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
+/* Page backdrop: a soft accent glow and a dot grid that fade out below the intro */
+.backdrop {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 820px;
+  z-index: -1;
   pointer-events: none;
   overflow: hidden;
 }
 
-.nav-progress-fill {
-  height: 100%;
-  width: calc(var(--sp, 0) * 100%);
-  background: linear-gradient(90deg, transparent 0%, var(--accent) 45%, var(--accent) 100%);
-  will-change: width;
-}
-
-.nav-progress-dot {
+.agent-network {
   position: absolute;
-  bottom: -2px;
-  left: clamp(0px, calc(var(--sp, 0) * (100% - 6px)), calc(100% - 6px));
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--accent);
-  opacity: calc(min(1, var(--sp, 0) * 18));
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: radial-gradient(ellipse 75% 80% at 50% 10%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 80% at 50% 10%, #000 35%, transparent 100%);
+}
+
+.backdrop::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -320px;
+  width: 980px;
+  height: 640px;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  animation: glow-drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes glow-drift {
+  from {
+    transform: translateX(-56%) scale(1);
+  }
+  to {
+    transform: translateX(-44%) scale(1.08);
+  }
+}
+
+/* Cursor light */
+.spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 70%);
 }
 
-/* Scroll unroll reveal powered by @property --r */
-.reveal {
-  --r: 0;
-  clip-path: inset(-1rem -1rem calc((1 - var(--r)) * 100%) -1rem);
-  transition: --r 0.65s cubic-bezier(0.22, 0.8, 0.3, 1);
+.has-pointer .spotlight {
+  opacity: 1;
 }
 
-.reveal.in {
-  --r: 1;
+/* Name: italic accent surname, drawn in with a soft blur */
+.hero-name em {
+  font-style: italic;
 }
 
-.reveal.done {
-  clip-path: none;
+/* Interest keywords: an accent underline sweeps in after the intro settles */
+.ink-line {
+  background-image: linear-gradient(var(--accent-sweep), var(--accent-sweep));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 0% 40%;
+  animation: ink-sweep 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.ink-line:nth-of-type(3) { animation-delay: 0.9s; }
+.ink-line:nth-of-type(4) { animation-delay: 1.05s; }
+.ink-line:nth-of-type(5) { animation-delay: 1.2s; }
+.ink-line:nth-of-type(6) { animation-delay: 1.35s; }
+
+@keyframes ink-sweep {
+  to {
+    background-size: 100% 40%;
+  }
+}
+
+/* Availability: pulsing dot */
+.status-dot {
+  position: relative;
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.55rem;
+  border-radius: 9999px;
+  background: #22c55e;
+  vertical-align: 0.1em;
+}
+
+.status-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #22c55e;
+  animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes ping {
+  75%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* Social icons: lift and fill on hover */
+.social {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.social:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--bg);
+}
+
+/* Intro entrance: photo, then name, links and paragraphs rise in turn */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-photo,
+.hero h1,
+.hero h1 + div,
+.hero p {
+  animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero h1 { animation-delay: 0.08s; }
+.hero h1 + div { animation-delay: 0.16s; }
+.hero p:nth-child(1) { animation-delay: 0.24s; }
+.hero p:nth-child(2) { animation-delay: 0.32s; }
+.hero p:nth-child(3) { animation-delay: 0.4s; }
+
+.hero-photo {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+}
+
+.hero-photo:hover {
+  transform: translateY(-3px) rotate(-1deg);
+  box-shadow: 0 14px 30px -12px var(--shadow);
+}
+
+/* Sections fade up as they enter the viewport; the rule draws left to right.
+   Only applies when JS is running, so content is never hidden without it. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.js .reveal .section-rule::after {
+  transform: scaleX(0);
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+}
+
+.js .reveal li {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.js .reveal.is-visible,
+.js .reveal.is-visible li {
+  opacity: 1;
+  transform: none;
+}
+
+.js .reveal.is-visible .section-rule::after {
+  transform: scaleX(1);
+}
+
+.js .reveal.is-visible li:nth-child(1) { transition-delay: 0.12s; }
+.js .reveal.is-visible li:nth-child(2) { transition-delay: 0.2s; }
+.js .reveal.is-visible li:nth-child(3) { transition-delay: 0.28s; }
+.js .reveal.is-visible li:nth-child(4) { transition-delay: 0.36s; }
+
+/* Project rows: logo lifts, an arrow slides in next to the title */
+.project-logo {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project:hover .project-logo {
+  transform: translateY(-2px) scale(1.06);
+}
+
+.project-arrow {
+  display: inline-block;
+  margin-left: 0.3em;
+  font-weight: 400;
+  opacity: 0;
+  transform: translate(-4px, 2px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.project:hover .project-arrow,
+.project:focus-visible .project-arrow {
+  opacity: 1;
+  transform: none;
 }
 
 /* Multiline editorial highlight sweep on project title hover */
@@ -269,9 +472,26 @@ html.theme-animating::view-transition-new(root) {
   html {
     scroll-behavior: auto;
   }
-  .reveal {
-    --r: 1;
-    clip-path: none;
+  .backdrop::after,
+  .ink-line,
+  .status-dot::after,
+  .hero-photo,
+  .hero h1,
+  .hero h1 + div,
+  .hero p {
+    animation: none;
+  }
+  .ink-line {
+    background-size: 100% 40%;
+  }
+  .spotlight {
+    display: none;
+  }
+  .js .reveal,
+  .js .reveal li,
+  .js .reveal .section-rule::after {
+    opacity: 1;
+    transform: none;
     transition: none;
   }
   html.theme-animating::view-transition-new(root),

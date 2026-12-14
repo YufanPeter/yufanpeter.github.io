@@ -1,27 +1,28 @@
 ---
-title: "EdgeServe"
-subtitle: "Memory-Aware Agent Serving"
-summary: "Runs concurrent multi-turn ReAct agents on a single GPU with a shared KV cache pool, prefix slot forking, admission control, and in-place selective KV trimming."
+title: "Memory-Aware Agent Serving"
+context: "Individual Project"
+summary: "Serves concurrent agents on one NVIDIA A10G under a fixed KV budget — prefix-KV forking for the shared system prompt, peak-KV admission control, and selective KV trimming."
 order: 1
 featured: true
-period: "2026"
+orgLogo: "/images/ucsd-seal.svg"
+period: "Oct – Dec 2026"
 category: "Systems & Infra"
 tags: ["Agent Serving", "KV Cache", "llama.cpp", "LLM Systems"]
-stack: ["Python", "llama.cpp", "KV Cache", "BM25", "Qwen2.5-7B"]
+stack: ["Python", "llama.cpp", "AWS EC2 (A10G)", "Prometheus", "Grafana"]
 metrics:
-  - value: "33.55"
-    label: "Goodput (+20.7%)"
-  - value: "28.5s"
-    label: "p99 (vs 38.6s)"
-  - value: "16,384"
-    label: "KV Pool Tokens"
-  - value: "0.638"
-    label: "HotpotQA F1"
+  - value: "~60%"
+    label: "Less KV per Agent"
+  - value: "0"
+    label: "Pool Overflows / 10,500 Tasks"
+  - value: "+20.7%"
+    label: "Goodput"
+  - value: "−26%"
+    label: "p99 Latency"
 repoUrl: "https://github.com/YufanPeter/Memory-Aware-Agent-Edge-Serving"
 highlights:
-  - "Admits concurrent ReAct agents via projected peak demand inside a fixed 16,384-token shared KV pool."
-  - "Forks shared system-prompt KV slots across worker slots so prefix tokens are cached once."
-  - "Ranks retrieved search sentences with BM25 after reasoning and trims low-value spans in-place without full re-prefill."
+  - "Deduplicates the 1.4k-token shared system prompt via a llama-server patch that forks prefix KV, plus peak-KV admission — cutting per-agent KV by ~60%."
+  - "Debugged a slot-fork accounting race down to zero KV-pool overflows across 10,500 tasks, monitored with Prometheus + Grafana."
+  - "Selective KV trimming ranks retrieved sentences with BM25 and trims low-value spans in place without full re-prefill."
 ---
 
 ## Problem
@@ -51,4 +52,5 @@ Evaluated on HotpotQA (70% long / 30% short retrieval mix) with `Qwen2.5-7B-Inst
 | 80% load | Answer F1 ↑ | 0.610 | **0.621** |
 
 - **+20.7% peak goodput** over the tuned KV-aware baseline without hurting answer quality.
-- **26% lower p99 tail latency** under sustained load (38.6 s → 28.5 s), with full replay and observability tooling (`Grafana` dashboards + trace replay).
+- **26% lower p99 tail latency** under sustained load (38.6 s → 28.5 s), with full replay and observability tooling (`Prometheus` + `Grafana` dashboards and trace replay).
+- **Zero KV-pool overflows across 10,500 tasks** after fixing a slot-fork accounting race.

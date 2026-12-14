@@ -1,9 +1,10 @@
 ---
-title: "MedMARS"
-subtitle: "Multi-Agent Medical Retrieval System"
+title: "Multi-Agent Medical Assistant"
+context: "Individual Project"
 summary: "Safety-aware LangGraph medical assistant coordinating specialized diagnosis, medication GraphRAG, general medical QA, and vision agents."
 order: 3
 featured: true
+orgLogo: "/images/ucsd-seal.svg"
 period: "Jan – Mar 2026"
 category: "AI Agents"
 tags: ["LangGraph", "GraphRAG", "LoRA", "Medical AI"]

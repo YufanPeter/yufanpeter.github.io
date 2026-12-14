@@ -1,245 +1,644 @@
 ---
+// Homepage, styled as a page from an engineer's notebook
+// (graph paper, handwritten headings, hand-drawn marks). Dark mode is a blueprint.
 import { getCollection } from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectRow from '../components/ProjectRow.astro';
-import ProjectFilter from '../components/ProjectFilter.astro';
-import CopyButton from '../components/CopyButton.astro';
 import { PROFILE, EXPERIENCE, EDUCATION, PUBLICATION } from '../data/profile';
 
-const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const categories = ['All', 'AI Agents', 'Systems & Infra', 'Multimodal & RAG', 'Research & ML'];
+const projects = (await getCollection('projects', (p) => p.data.featured)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const title = `${PROFILE.displayName} — AI Systems`;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = new URL(PROFILE.ogImage, Astro.site);
+
+const links = [
+  { label: 'Email', href: `mailto:${PROFILE.email}` },
+  { label: 'GitHub', href: PROFILE.github },
+  { label: 'LinkedIn', href: PROFILE.linkedin },
+];
+
+// Hand-drawn marks, stretched to fit whatever they sit under or around
+const UNDERLINE = 'M2 8 C 30 3, 70 11, 110 6 S 170 3, 198 8';
+const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 84 8';
 ---
 
-<BaseLayout>
-  <div class="mx-auto max-w-4xl px-5 py-10 sm:px-10 sm:py-14">
-    <!-- Hero: Portrait + Intro side-by-side -->
-    <section class="relative pb-6">
-      <div class="flex flex-col items-center gap-7 sm:flex-row sm:items-start sm:gap-9">
-        <!-- Main Portrait Photo -->
-        <div class="shrink-0">
-          <div class="overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--bg-subtle)] shadow-[0_6px_24px_rgba(15,23,42,0.08)] dark:shadow-[0_6px_24px_rgba(0,0,0,0.45)]">
-            <img
-              src={PROFILE.avatar}
-              alt={PROFILE.displayName}
-              width="220"
-              height="250"
-              class="h-[215px] w-[180px] sm:h-[255px] sm:w-[216px] object-cover object-center"
-            />
-          </div>
-        </div>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={PROFILE.headline} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={PROFILE.headline} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={PROFILE.headline} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-180x180.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const dark = stored === 'dark' || (!stored && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.classList.add('js');
+      })();
+    </script>
+    <style is:global>
+      :root {
+        --paper: #f7f3ea;
+        --grid: rgba(70, 120, 190, 0.13);
+        --grid-major: rgba(70, 120, 190, 0.22);
+        --margin: rgba(214, 69, 65, 0.45);
+        --ink: #23262d;
+        --ink-soft: #4b505a;
+        --ink-faint: #858a94;
+        --pen: #1f4fb8;
+        --red: #d6453f;
+        --marker: rgba(255, 214, 74, 0.7);
+        --tape: rgba(240, 220, 160, 0.75);
+      }
+      .dark {
+        --paper: #0e2442;
+        --grid: rgba(190, 215, 255, 0.07);
+        --grid-major: rgba(190, 215, 255, 0.13);
+        --margin: rgba(255, 140, 130, 0.35);
+        --ink: #eef3fb;
+        --ink-soft: #b9c6da;
+        --ink-faint: #7f91ad;
+        --pen: #9cc3ff;
+        --red: #ff8f87;
+        --marker: rgba(255, 214, 74, 0.28);
+        --tape: rgba(230, 240, 255, 0.18);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        font-family: 'Source Serif 4', Georgia, serif;
+        font-size: 17.5px;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+        background-color: var(--paper);
+        background-image:
+          linear-gradient(var(--grid-major) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+          linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+        background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+        transition: background-color 0.4s ease, color 0.4s ease;
+      }
+      ::selection {
+        background: var(--marker);
+      }
+      a {
+        color: inherit;
+      }
+      .hand {
+        font-family: 'Caveat', 'Comic Sans MS', cursive;
+      }
 
-        <!-- Bio & Links -->
-        <div class="min-w-0 flex-1 text-center sm:pt-1 sm:text-left">
-          <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:justify-start">
-            <h1 class="text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-[34px] sm:leading-tight">
-              {PROFILE.displayName}
-            </h1>
+      .page {
+        position: relative;
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 56px 28px 80px 76px;
+      }
+      /* the red margin rule */
+      .page::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50px;
+        width: 2px;
+        background: var(--margin);
+      }
 
-            <div class="inline-flex items-center gap-2.5 text-[var(--ink-muted)]">
-              <a
-                href={`mailto:${PROFILE.email}`}
-                aria-label="Email"
-                title={PROFILE.email}
-                class="inline-flex h-7 w-7 items-center justify-center rounded-[5px] border border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
-              >
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect width="20" height="16" x="2" y="4" rx="2"></rect>
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-                </svg>
-              </a>
-              <a
-                href={PROFILE.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub"
-                title="GitHub"
-                class="inline-flex h-7 w-7 items-center justify-center rounded-[5px] border border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
-              >
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-                </svg>
-              </a>
-              <a
-                href={PROFILE.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                title="LinkedIn"
-                class="inline-flex h-7 w-7 items-center justify-center rounded-[5px] border border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
-              >
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                </svg>
-              </a>
-            </div>
-          </div>
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 22px;
+        color: var(--ink-faint);
+      }
+      .topbar > div {
+        display: flex;
+        align-items: baseline;
+        white-space: nowrap;
+      }
+      .topbar nav a {
+        margin-left: 18px;
+        text-decoration: none;
+      }
+      .topbar nav a:hover {
+        color: var(--pen);
+      }
+      .theme {
+        margin-left: 18px;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
 
-          <p class="mt-4 text-[15px] leading-7 text-[var(--ink-muted)]">
-            Hi, I'm <strong class="font-semibold text-[var(--ink)]">Peter</strong>, an M.S. student in Electrical and Computer Engineering at <strong class="font-semibold text-[var(--ink)]">UC San Diego</strong>. Previously, I interned at <strong class="font-semibold text-[var(--ink)]">Microsoft</strong>, working on autonomous deployment agents, multi-agent root cause analysis, and agent readiness benchmarks.
-          </p>
+      /* Intro */
+      .intro {
+        margin-top: 40px;
+        display: flex;
+        gap: 40px;
+        align-items: flex-start;
+      }
+      .photo {
+        position: relative;
+        flex-shrink: 0;
+        transform: rotate(-2.5deg);
+        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .photo:hover {
+        transform: rotate(0.5deg) scale(1.02);
+      }
+      .photo img {
+        display: block;
+        width: 200px;
+        height: 238px;
+        object-fit: cover;
+        border-radius: 3px;
+        box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.45);
+      }
+      .tape {
+        position: absolute;
+        width: 86px;
+        height: 24px;
+        background: var(--tape);
+        backdrop-filter: blur(1px);
+      }
+      .tape.t1 {
+        top: -10px;
+        left: -22px;
+        transform: rotate(-32deg);
+      }
+      .tape.t2 {
+        bottom: -8px;
+        right: -24px;
+        transform: rotate(-28deg);
+      }
+      .name {
+        margin: 0;
+        font-family: 'Caveat', cursive;
+        font-size: 76px;
+        font-weight: 700;
+        line-height: 0.95;
+        color: var(--ink);
+      }
+      .links {
+        margin-top: 10px;
+        font-family: 'Caveat', cursive;
+        font-size: 24px;
+      }
+      .links a {
+        margin-right: 18px;
+        color: var(--pen);
+        text-decoration: none;
+        position: relative;
+      }
+      .links a:hover {
+        text-decoration: underline wavy;
+        text-underline-offset: 5px;
+      }
+      .intro p {
+        margin: 14px 0 0;
+        color: var(--ink-soft);
+      }
+      .intro strong {
+        font-weight: 600;
+        color: var(--ink);
+      }
 
-          <p class="mt-3 text-[15px] leading-7 text-[var(--ink-muted)]">
-            My interests center on <strong class="font-semibold text-[var(--ink)]">AI Agents</strong>, <strong class="font-semibold text-[var(--ink)]">Agent Serving</strong>, <strong class="font-semibold text-[var(--ink)]">Agent Harness Engineering</strong>, and <strong class="font-semibold text-[var(--ink)]">Multimodal LLMs</strong> — building systems that hold up under real memory, latency, and evaluation constraints.
-          </p>
-        </div>
-      </div>
-    </section>
+      /* Highlighter marks */
+      .marker {
+        background-image: linear-gradient(100deg, transparent 0.5%, var(--marker) 2%, var(--marker) 97%, transparent 99%);
+        background-repeat: no-repeat;
+        background-position: 0 70%;
+        background-size: 100% 62%;
+        transition: background-size 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+        padding: 0 2px;
+        border-radius: 2px;
+      }
+      .js section:not(.inked) .marker {
+        background-size: 0% 62%;
+      }
+      .inked .marker:nth-of-type(2) { transition-delay: 0.15s; }
+      .inked .marker:nth-of-type(3) { transition-delay: 0.3s; }
+      .inked .marker:nth-of-type(4) { transition-delay: 0.45s; }
 
-    <!-- Education -->
-    <section id="education" class="pt-8 pb-4">
-      <h2 class="border-b-2 border-[var(--accent)] pb-2 text-2xl font-bold tracking-tight text-[var(--ink)]">
-        Education
-      </h2>
+      /* Hand-drawn SVG strokes that draw themselves */
+      .drawn {
+        position: relative;
+        display: inline-block;
+      }
+      .drawn svg {
+        position: absolute;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .drawn path {
+        fill: none;
+        stroke-linecap: round;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 0;
+        transition: stroke-dashoffset 1s cubic-bezier(0.65, 0, 0.35, 1);
+      }
+      .js section:not(.inked) .drawn path {
+        stroke-dashoffset: 1;
+      }
+      .loop svg {
+        inset: -12px -14px -10px -14px;
+        width: calc(100% + 28px);
+        height: calc(100% + 22px);
+      }
+      .loop path {
+        stroke: var(--red);
+        stroke-width: 2.2;
+        transition-delay: 0.5s;
+      }
+      .open-to {
+        color: var(--ink);
+        font-weight: 600;
+      }
 
-      <div class="mt-6 space-y-5">
-        {
-          EDUCATION.map((edu) => (
-            <div class="flex items-start gap-4 sm:items-center sm:gap-5">
-              <img
-                src={edu.logo}
-                alt={`${edu.school} crest`}
-                width="54"
-                height="54"
-                class="h-12 w-12 sm:h-[54px] sm:w-[54px] shrink-0 object-contain"
-              />
+      /* Section headings: handwritten with a pen underline */
+      section {
+        margin-top: 64px;
+        scroll-margin-top: 24px;
+      }
+      h2 {
+        margin: 0 0 20px;
+        font-family: 'Caveat', cursive;
+        font-size: 46px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      h2 .drawn svg {
+        left: -4px;
+        right: -10px;
+        bottom: -10px;
+        width: calc(100% + 14px);
+        height: 14px;
+      }
+      h2 .drawn path {
+        stroke: var(--pen);
+        stroke-width: 3;
+      }
 
-              <div class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                <div class="min-w-0">
-                  <h3 class="text-sm sm:text-base font-semibold text-[var(--ink)]">
-                    {edu.school}
-                    <span class="ml-2 font-mono text-xs font-normal text-[var(--accent)]">
-                      {edu.shortName}
-                    </span>
-                  </h3>
-                  <p class="mt-0.5 text-sm text-[var(--ink-muted)]">{edu.degree}</p>
-                  <p class="mt-0.5 font-mono text-xs text-[var(--ink-faint)]">{edu.details}</p>
-                </div>
-                <span class="font-mono text-xs text-[var(--ink-faint)] shrink-0">{edu.period}</span>
-              </div>
-            </div>
-          ))
+      /* Entries: handwritten date in the margin, logo, then text */
+      .entry {
+        position: relative;
+        display: flex;
+        gap: 18px;
+        align-items: flex-start;
+        padding: 10px 0;
+      }
+      .entry > div {
+        flex: 1;
+        min-width: 0;
+      }
+      .entry .when {
+        order: 3;
+        flex-shrink: 0;
+        margin-top: 2px;
+        font-family: 'Caveat', cursive;
+        font-size: 21px;
+        line-height: 1.2;
+        white-space: nowrap;
+        color: var(--red);
+        transform: rotate(-2deg);
+      }
+      .entry img {
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+        object-fit: contain;
+        margin-top: 4px;
+      }
+      .dark .entry img.invert {
+        filter: invert(1);
+      }
+      .entry h3 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+      .entry .role {
+        color: var(--ink);
+      }
+      .entry .sub {
+        color: var(--ink-soft);
+        font-size: 16.5px;
+      }
+      .entry .faint {
+        color: var(--ink-faint);
+        font-size: 15.5px;
+      }
+
+      a.project {
+        text-decoration: none;
+        display: flex;
+      }
+      a.project h3 {
+        display: inline;
+        background-image: linear-gradient(var(--marker), var(--marker));
+        background-repeat: no-repeat;
+        background-position: 0 85%;
+        background-size: 0% 40%;
+        transition: background-size 0.35s ease;
+      }
+      a.project:hover h3 {
+        background-size: 100% 40%;
+      }
+      .arrow {
+        font-family: 'Caveat', cursive;
+        color: var(--pen);
+        margin-left: 6px;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+      a.project:hover .arrow {
+        opacity: 1;
+      }
+      .award {
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .pub-title {
+        font-size: 19px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .pub-title:hover {
+        color: var(--pen);
+      }
+      .pub-meta {
+        margin-top: 6px;
+        font-family: 'Caveat', cursive;
+        font-size: 22px;
+      }
+      .pub-meta a,
+      .pub-meta button {
+        margin-right: 16px;
+        color: var(--pen);
+        text-decoration: none;
+        border: 0;
+        background: none;
+        font: inherit;
+        cursor: pointer;
+        padding: 0;
+      }
+
+      footer {
+        margin-top: 80px;
+        font-family: 'Caveat', cursive;
+        font-size: 22px;
+        color: var(--ink-faint);
+      }
+
+      /* Sections drift in as you reach them */
+      .js section {
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .js section.inked {
+        opacity: 1;
+        transform: none;
+      }
+
+      @media (max-width: 700px) {
+        body {
+          font-size: 16.5px;
         }
-      </div>
-    </section>
+        .page {
+          padding: 28px 18px 60px 18px;
+        }
+        .page::before {
+          display: none;
+        }
+        .topbar nav {
+          display: none;
+        }
+        .intro {
+          flex-direction: column;
+          align-items: center;
+          gap: 26px;
+        }
+        .intro > div:last-child {
+          width: 100%;
+        }
+        .name {
+          font-size: 60px;
+          text-align: center;
+        }
+        .links {
+          text-align: center;
+        }
+        .entry {
+          gap: 12px;
+        }
+        .entry img {
+          width: 40px;
+          height: 40px;
+        }
+        .entry .when {
+          font-size: 18px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .js section {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+        .marker,
+        .drawn path {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar hand">
+        <span>~/yufan</span>
+        <div>
+          <nav>
+            <a href="#experience">experience</a>
+            <a href="#projects">projects</a>
+            <a href="#publication">publication</a>
+          </nav>
+          <button class="theme" id="theme" type="button" aria-label="Toggle blueprint mode">☾</button>
+        </div>
+      </header>
 
-    <!-- Experience -->
-    <section id="experience" class="reveal pt-10 pb-4">
-      <h2 class="border-b-2 border-[var(--accent)] pb-2 text-2xl font-bold tracking-tight text-[var(--ink)]">
-        Experience
-      </h2>
+      <section class="intro" id="intro">
+        <div class="photo">
+          <span class="tape t1"></span>
+          <img src={PROFILE.avatar} alt={PROFILE.displayName} width="200" height="238" />
+          <span class="tape t2"></span>
+        </div>
+        <div>
+          <h1 class="name">Yufan Shi</h1>
+          <div class="links">
+            {
+              links.map((l) => (
+                <a
+                  href={l.href}
+                  target={l.href.startsWith('http') ? '_blank' : undefined}
+                  rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                >
+                  {l.label}
+                </a>
+              ))
+            }
+          </div>
+          <p>
+            Hi, I'm <strong>Yufan Shi</strong>, an M.S. student in Electrical and Computer Engineering at <strong>UC San Diego</strong>.
+            My interests center on <span class="marker">Agentic AI</span>, <span class="marker">Agentic Systems</span>, <span class="marker">Agent Infrastructure</span>, and <span class="marker">AI Applications</span>.
+          </p>
+          <p>Previously, I interned at <strong>Microsoft</strong>, building multi-agent systems and agent benchmarks.</p>
+          <p>
+            I'm actively seeking <span class="drawn loop open-to">2027 new grad<svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d={LOOP} pathLength="1" vector-effect="non-scaling-stroke" /></svg></span> opportunities.
+          </p>
+        </div>
+      </section>
 
-      <div class="mt-6 space-y-6">
+      <section id="experience">
+        <h2><span class="drawn">Experience<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d={UNDERLINE} pathLength="1" vector-effect="non-scaling-stroke" /></svg></span></h2>
         {
           EXPERIENCE.map((exp) => (
-            <article class="flex items-start gap-4 sm:gap-5">
-              <img
-                src={exp.logo}
-                alt={`${exp.company} logo`}
-                width="40"
-                height="40"
-                class:list={[
-                  'mt-0.5 h-9 w-9 sm:h-10 sm:w-10 shrink-0 object-contain',
-                  exp.invertDark && 'dark:invert',
-                ]}
-              />
-
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                  <h3 class="text-base font-semibold text-[var(--ink)]">
-                    {exp.company} · <span class="font-normal text-[var(--ink-muted)]">{exp.role}</span>
-                  </h3>
-                  <span class="font-mono text-xs text-[var(--ink-faint)] shrink-0">
-                    {exp.period} · {exp.location}
-                  </span>
-                </div>
-
-                <p class="mt-2.5 text-sm leading-6 text-[var(--ink-muted)]">{exp.summary}</p>
-
-                <ul class="mt-3 space-y-1.5 text-sm leading-6 text-[var(--ink-muted)]">
-                  {exp.highlights.map((item) => (
-                    <li class="flex gap-2.5">
-                      <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div class="mt-3.5 flex flex-wrap gap-1.5">
-                  {exp.tags.map((tag) => (
-                    <span class="rounded-[4px] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-muted)]">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
+            <div class="entry">
+              <span class="when">{exp.period}</span>
+              <img src={exp.logo} alt="" width="48" height="48" class={exp.invertDark ? 'invert' : undefined} />
+              <div>
+                <h3>{exp.company}</h3>
+                <div class="role">{exp.role}</div>
+                <div class="sub">{exp.summary}</div>
               </div>
-            </article>
+            </div>
           ))
         }
-      </div>
-    </section>
+      </section>
 
-    <!-- Portfolio -->
-    <section id="projects" class="reveal pt-10 pb-4">
-      <div class="flex flex-col gap-2 border-b-2 border-[var(--accent)] pb-2 sm:flex-row sm:items-end sm:justify-between">
-        <h2 class="text-2xl font-bold tracking-tight text-[var(--ink)]">
-          Portfolio
-        </h2>
-        <a
-          href="/projects"
-          class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors"
-        >
-          View full archive ({allProjects.length}) →
-        </a>
-      </div>
-
-      <ProjectFilter categories={categories} />
-
-      <div class="mt-6 space-y-6">
-        {allProjects.map((project) => <ProjectRow project={project} />)}
-      </div>
-    </section>
-
-    <!-- Publication -->
-    <section id="research" class="reveal pt-10 pb-6">
-      <h2 class="border-b-2 border-[var(--accent)] pb-2 text-2xl font-bold tracking-tight text-[var(--ink)]">
-        Publication
-      </h2>
-
-      <div class="mt-6">
-        <article>
-          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--ink-faint)]">
-            <span>Publication · {PUBLICATION.year}</span>
-            <span class="text-[var(--accent)]">{PUBLICATION.venue}</span>
-          </div>
-          <h3 class="mt-2 text-base font-semibold leading-snug text-[var(--ink)]">
-            <a
-              href={PUBLICATION.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hover:text-[var(--accent)] transition-colors"
-            >
-              {PUBLICATION.title} ↗
+      <section id="projects">
+        <h2><span class="drawn">Projects<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d={UNDERLINE} pathLength="1" vector-effect="non-scaling-stroke" /></svg></span></h2>
+        {
+          projects.map(({ data }) => (
+            <a class="project entry" href={data.repoUrl} target="_blank" rel="noopener noreferrer">
+              <span class="when">{data.period}</span>
+              {data.orgLogo && (
+                <img src={data.orgLogo} alt="" width="48" height="48" class={data.orgLogoInvertDark ? 'invert' : undefined} />
+              )}
+              <div>
+                <h3>
+                  {data.title}
+                  {data.subtitle && ` — ${data.subtitle}`}
+                </h3>
+                {data.context && <span class="faint"> ({data.context})</span>}
+                <span class="arrow" aria-hidden="true">→</span>
+                <div class="sub">
+                  {data.award && <span class="award marker">{data.award}.</span>} {data.summary}
+                </div>
+              </div>
             </a>
-          </h3>
-          <p class="mt-2 text-sm leading-6 text-[var(--ink-muted)]">{PUBLICATION.summary}</p>
-          <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3">
-            <a
-              href={PUBLICATION.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors"
-            >
-              doi:{PUBLICATION.doi} ↗
-            </a>
-            <CopyButton
-              text={PUBLICATION.bibtex}
-              label="Copy BibTeX"
-              copiedLabel="Copied"
-              class="border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            />
-          </div>
-        </article>
-      </div>
-    </section>
-  </div>
-</BaseLayout>
+          ))
+        }
+      </section>
+
+      <section id="publication">
+        <h2><span class="drawn">Publication<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d={UNDERLINE} pathLength="1" vector-effect="non-scaling-stroke" /></svg></span></h2>
+        <a class="pub-title" href={PUBLICATION.url} target="_blank" rel="noopener noreferrer">{PUBLICATION.title}</a>
+        <div class="sub" style="color:var(--ink-soft)"><em>{PUBLICATION.venue}</em>, {PUBLICATION.year}</div>
+        <div class="pub-meta">
+          <a href={PUBLICATION.url} target="_blank" rel="noopener noreferrer">DOI ↗</a>
+          <button type="button" id="bibtex" data-bib={PUBLICATION.bibtex}>copy BibTeX</button>
+        </div>
+      </section>
+
+      <section id="education">
+        <h2><span class="drawn">Education<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d={UNDERLINE} pathLength="1" vector-effect="non-scaling-stroke" /></svg></span></h2>
+        {
+          EDUCATION.map((edu) => (
+            <div class="entry">
+              <span class="when">{edu.period}</span>
+              <img src={edu.logo} alt="" width="48" height="48" />
+              <div>
+                <h3>{edu.school}</h3>
+                <div class="role">{edu.degree}</div>
+                <div class="faint">{edu.details}</div>
+              </div>
+            </div>
+          ))
+        }
+      </section>
+
+      <footer>© {new Date().getFullYear()} {PROFILE.name}</footer>
+    </div>
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const sections = document.querySelectorAll('section');
+        if (reduced || !('IntersectionObserver' in window)) {
+          sections.forEach((s) => s.classList.add('inked'));
+        } else {
+          const io = new IntersectionObserver(
+            (entries) =>
+              entries.forEach((e) => {
+                if (!e.isIntersecting) return;
+                e.target.classList.add('inked');
+                io.unobserve(e.target);
+              }),
+            { rootMargin: '0px 0px -12% 0px' },
+          );
+          sections.forEach((s) => io.observe(s));
+        }
+
+        document.getElementById('theme').addEventListener('click', () => {
+          const dark = !root.classList.contains('dark');
+          root.classList.toggle('dark', dark);
+          localStorage.setItem('theme', dark ? 'dark' : 'light');
+        });
+
+        const bib = document.getElementById('bibtex');
+        bib.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(bib.dataset.bib);
+            bib.textContent = 'copied ✓';
+            setTimeout(() => (bib.textContent = 'copy BibTeX'), 1600);
+          } catch {}
+        });
+      })();
+    </script>
+  </body>
+</html>
