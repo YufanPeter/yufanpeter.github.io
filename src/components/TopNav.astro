@@ -1,0 +1,43 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+
+const currentPath = Astro.url.pathname;
+const isProjects = currentPath.startsWith('/projects');
+
+const navItems = [
+  { label: 'Home', href: '/', active: currentPath === '/' },
+  { label: 'Education', href: '/#education', active: false },
+  { label: 'Experience', href: '/#experience', active: false },
+  { label: 'Portfolio', href: '/projects', active: isProjects },
+];
+---
+
+<header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
+  <div class="relative mx-auto flex h-14 max-w-4xl items-center justify-between gap-2 px-4 sm:px-10">
+    <nav aria-label="Primary navigation" class="flex min-w-0 items-center gap-0.5 sm:gap-2">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              'rounded-[5px] px-1.5 sm:px-2.5 py-1 font-mono text-[10px] sm:text-[11px] font-medium uppercase tracking-normal sm:tracking-wider whitespace-nowrap transition-colors',
+              item.active
+                ? 'bg-[var(--accent)] text-white dark:text-zinc-950'
+                : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--bg-subtle)]',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <ThemeToggle />
+
+    <!-- Scroll progress line + leading dot driven by --sp -->
+    <div class="nav-progress-track" aria-hidden="true">
+      <div class="nav-progress-fill"></div>
+    </div>
+    <div class="nav-progress-dot" aria-hidden="true"></div>
+  </div>
+</header>

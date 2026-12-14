@@ -1,21 +1,24 @@
-# Yufan Shi - Personal Portfolio
+# Yufan (Peter) Shi — Personal Homepage & Portfolio
 
-Personal website for Yufan Shi, an AI systems engineer and ECE graduate student at UC San Diego.
+Personal website and engineering portfolio built from scratch with **Astro**, **Tailwind CSS v4**, and **TypeScript**, deployed to GitHub Pages via GitHub Actions.
 
-The site highlights work in reliable AI agents, retrieval-augmented generation, multimodal systems, and AIOps. It is built as a responsive Jekyll site for GitHub Pages.
-
-## Featured work
-
-- MedMARS - multi-agent medical question answering with hybrid RAG
-- Multimodal E-commerce Agent - controllable shopping agent with image-text retrieval
-- Multi-agent root cause analysis at Microsoft
-- On-device large language model survey in *Artificial Intelligence Review*
-
-## Local preview
+## Local Development
 
 ```bash
-bundle install
-bundle exec jekyll serve
+npm install
+npm run dev
 ```
 
-Then open `http://localhost:4000`.
+Open `http://localhost:4321`.
+
+## Production Build & Type Check
+
+```bash
+npm run check
+npm run build
+npm run preview
+```
+
+## Adding a Portfolio Project
+
+Create a new Markdown file under `src/content/projects/<slug>.md` following the schema in `src/content.config.ts`. It will automatically appear on the homepage, the `/projects` archive, and its own `/projects/<slug>` case study page.

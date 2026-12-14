@@ -1,0 +1,167 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import TopNav from '../components/TopNav.astro';
+import Footer from '../components/Footer.astro';
+import { PROFILE } from '../data/profile';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+}
+
+const {
+  title = `${PROFILE.displayName} — AI Systems`,
+  description = PROFILE.headline,
+  ogImage = PROFILE.ogImage,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = new URL(ogImage, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-180x180.png" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <ClientRouter />
+
+    <!-- Prevent dark-mode flash on load and View Transitions -->
+    <script is:inline>
+      (() => {
+        const applyTheme = (doc) => {
+          const stored = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const isDark = stored === 'dark' || (!stored && prefersDark);
+          doc.documentElement.classList.toggle('dark', isDark);
+        };
+        applyTheme(document);
+        document.addEventListener('astro:before-swap', (e) => applyTheme(e.newDocument));
+      })();
+    </script>
+  </head>
+  <body id="top" class="flex min-h-screen flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-[5px] focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+    >
+      Skip to content
+    </a>
+
+    <TopNav />
+
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script is:inline>
+      (() => {
+        if (window.__siteMotionInit) return;
+        window.__siteMotionInit = true;
+
+        let scrollTicking = false;
+        const checkReveals = () => {
+          const reveals = document.querySelectorAll('.reveal:not(.in)');
+          if (!reveals.length) return;
+          const thresholdY = window.innerHeight * 0.96;
+          reveals.forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= thresholdY && rect.bottom >= 0) {
+              el.classList.add('in');
+              setTimeout(() => el.classList.add('done'), 700);
+            }
+          });
+        };
+
+        const updateScrollVars = () => {
+          scrollTicking = false;
+          const doc = document.documentElement;
+          const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+          const sp = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+          const s = Math.min(1, Math.max(0, window.scrollY / 320));
+          doc.style.setProperty('--sp', sp.toFixed(4));
+          doc.style.setProperty('--s', s.toFixed(4));
+          checkReveals();
+        };
+
+        const onScroll = () => {
+          if (!scrollTicking) {
+            scrollTicking = true;
+            requestAnimationFrame(updateScrollVars);
+          }
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+
+        // Theme toggle with View Transitions curtain
+        document.addEventListener('click', (event) => {
+          const btn = event.target.closest('[data-theme-toggle]');
+          if (!btn) return;
+          const root = document.documentElement;
+          const nextDark = !root.classList.contains('dark');
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+          const apply = () => {
+            root.classList.toggle('dark', nextDark);
+            localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+          };
+
+          if (document.startViewTransition && !reduced) {
+            root.classList.add('theme-animating');
+            const vt = document.startViewTransition(apply);
+            vt.finished.finally(() => root.classList.remove('theme-animating'));
+          } else {
+            apply();
+          }
+        });
+
+        const setupPageInteractions = () => {
+          updateScrollVars();
+          const reveals = document.querySelectorAll('.reveal');
+          if (!reveals.length) return;
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reduced) {
+            reveals.forEach((el) => el.classList.add('in', 'done'));
+            return;
+          }
+          checkReveals();
+        };
+
+        document.addEventListener('astro:page-load', setupPageInteractions);
+        setupPageInteractions();
+      })();
+    </script>
+  </body>
+</html>

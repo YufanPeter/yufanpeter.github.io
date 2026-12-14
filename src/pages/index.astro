@@ -1,0 +1,245 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import ProjectFilter from '../components/ProjectFilter.astro';
+import CopyButton from '../components/CopyButton.astro';
+import { PROFILE, EXPERIENCE, EDUCATION, PUBLICATION } from '../data/profile';
+
+const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const categories = ['All', 'AI Agents', 'Systems & Infra', 'Multimodal & RAG', 'Research & ML'];
+---
+
+<BaseLayout>
+  <div class="mx-auto max-w-4xl px-5 py-10 sm:px-10 sm:py-14">
+    <!-- Hero: Portrait + Intro side-by-side -->
+    <section class="relative pb-6">
+      <div class="flex flex-col items-center gap-7 sm:flex-row sm:items-start sm:gap-9">
+        <!-- Main Portrait Photo -->
+        <div class="shrink-0">
+          <div class="overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--bg-subtle)] shadow-[0_6px_24px_rgba(15,23,42,0.08)] dark:shadow-[0_6px_24px_rgba(0,0,0,0.45)]">
+            <img
+              src={PROFILE.avatar}
+              alt={PROFILE.displayName}
+              width="220"
+              height="250"
+              class="h-[215px] w-[180px] sm:h-[255px] sm:w-[216px] object-cover object-center"
+            />
+          </div>
+        </div>
+
+        <!-- Bio & Links -->
+        <div class="min-w-0 flex-1 text-center sm:pt-1 sm:text-left">
+          <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:justify-start">
+            <h1 class="text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-[34px] sm:leading-tight">
+              {PROFILE.displayName}
+            </h1>
+
+            <div class="inline-flex items-center gap-2.5 text-[var(--ink-muted)]">
+              <a
+                href={`mailto:${PROFILE.email}`}
+                aria-label="Email"
+                title={PROFILE.email}
+                class="inline-flex h-7 w-7 items-center justify-center rounded-[5px] border border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+              >
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+              </a>
+              <a
+                href={PROFILE.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                title="GitHub"
+                class="inline-flex h-7 w-7 items-center justify-center rounded-[5px] border border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+              >
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                </svg>
+              </a>
+              <a
+                href={PROFILE.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                title="LinkedIn"
+                class="inline-flex h-7 w-7 items-center justify-center rounded-[5px] border border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+              >
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <p class="mt-4 text-[15px] leading-7 text-[var(--ink-muted)]">
+            Hi, I'm <strong class="font-semibold text-[var(--ink)]">Peter</strong>, an M.S. student in Electrical and Computer Engineering at <strong class="font-semibold text-[var(--ink)]">UC San Diego</strong>. Previously, I interned at <strong class="font-semibold text-[var(--ink)]">Microsoft</strong>, working on autonomous deployment agents, multi-agent root cause analysis, and agent readiness benchmarks.
+          </p>
+
+          <p class="mt-3 text-[15px] leading-7 text-[var(--ink-muted)]">
+            My interests center on <strong class="font-semibold text-[var(--ink)]">AI Agents</strong>, <strong class="font-semibold text-[var(--ink)]">Agent Serving</strong>, <strong class="font-semibold text-[var(--ink)]">Agent Harness Engineering</strong>, and <strong class="font-semibold text-[var(--ink)]">Multimodal LLMs</strong> — building systems that hold up under real memory, latency, and evaluation constraints.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section id="education" class="pt-8 pb-4">
+      <h2 class="border-b-2 border-[var(--accent)] pb-2 text-2xl font-bold tracking-tight text-[var(--ink)]">
+        Education
+      </h2>
+
+      <div class="mt-6 space-y-5">
+        {
+          EDUCATION.map((edu) => (
+            <div class="flex items-start gap-4 sm:items-center sm:gap-5">
+              <img
+                src={edu.logo}
+                alt={`${edu.school} crest`}
+                width="54"
+                height="54"
+                class="h-12 w-12 sm:h-[54px] sm:w-[54px] shrink-0 object-contain"
+              />
+
+              <div class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                <div class="min-w-0">
+                  <h3 class="text-sm sm:text-base font-semibold text-[var(--ink)]">
+                    {edu.school}
+                    <span class="ml-2 font-mono text-xs font-normal text-[var(--accent)]">
+                      {edu.shortName}
+                    </span>
+                  </h3>
+                  <p class="mt-0.5 text-sm text-[var(--ink-muted)]">{edu.degree}</p>
+                  <p class="mt-0.5 font-mono text-xs text-[var(--ink-faint)]">{edu.details}</p>
+                </div>
+                <span class="font-mono text-xs text-[var(--ink-faint)] shrink-0">{edu.period}</span>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <section id="experience" class="reveal pt-10 pb-4">
+      <h2 class="border-b-2 border-[var(--accent)] pb-2 text-2xl font-bold tracking-tight text-[var(--ink)]">
+        Experience
+      </h2>
+
+      <div class="mt-6 space-y-6">
+        {
+          EXPERIENCE.map((exp) => (
+            <article class="flex items-start gap-4 sm:gap-5">
+              <img
+                src={exp.logo}
+                alt={`${exp.company} logo`}
+                width="40"
+                height="40"
+                class:list={[
+                  'mt-0.5 h-9 w-9 sm:h-10 sm:w-10 shrink-0 object-contain',
+                  exp.invertDark && 'dark:invert',
+                ]}
+              />
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                  <h3 class="text-base font-semibold text-[var(--ink)]">
+                    {exp.company} · <span class="font-normal text-[var(--ink-muted)]">{exp.role}</span>
+                  </h3>
+                  <span class="font-mono text-xs text-[var(--ink-faint)] shrink-0">
+                    {exp.period} · {exp.location}
+                  </span>
+                </div>
+
+                <p class="mt-2.5 text-sm leading-6 text-[var(--ink-muted)]">{exp.summary}</p>
+
+                <ul class="mt-3 space-y-1.5 text-sm leading-6 text-[var(--ink-muted)]">
+                  {exp.highlights.map((item) => (
+                    <li class="flex gap-2.5">
+                      <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div class="mt-3.5 flex flex-wrap gap-1.5">
+                  {exp.tags.map((tag) => (
+                    <span class="rounded-[4px] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-muted)]">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Portfolio -->
+    <section id="projects" class="reveal pt-10 pb-4">
+      <div class="flex flex-col gap-2 border-b-2 border-[var(--accent)] pb-2 sm:flex-row sm:items-end sm:justify-between">
+        <h2 class="text-2xl font-bold tracking-tight text-[var(--ink)]">
+          Portfolio
+        </h2>
+        <a
+          href="/projects"
+          class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors"
+        >
+          View full archive ({allProjects.length}) →
+        </a>
+      </div>
+
+      <ProjectFilter categories={categories} />
+
+      <div class="mt-6 space-y-6">
+        {allProjects.map((project) => <ProjectRow project={project} />)}
+      </div>
+    </section>
+
+    <!-- Publication -->
+    <section id="research" class="reveal pt-10 pb-6">
+      <h2 class="border-b-2 border-[var(--accent)] pb-2 text-2xl font-bold tracking-tight text-[var(--ink)]">
+        Publication
+      </h2>
+
+      <div class="mt-6">
+        <article>
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--ink-faint)]">
+            <span>Publication · {PUBLICATION.year}</span>
+            <span class="text-[var(--accent)]">{PUBLICATION.venue}</span>
+          </div>
+          <h3 class="mt-2 text-base font-semibold leading-snug text-[var(--ink)]">
+            <a
+              href={PUBLICATION.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-[var(--accent)] transition-colors"
+            >
+              {PUBLICATION.title} ↗
+            </a>
+          </h3>
+          <p class="mt-2 text-sm leading-6 text-[var(--ink-muted)]">{PUBLICATION.summary}</p>
+          <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+            <a
+              href={PUBLICATION.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors"
+            >
+              doi:{PUBLICATION.doi} ↗
+            </a>
+            <CopyButton
+              text={PUBLICATION.bibtex}
+              label="Copy BibTeX"
+              copiedLabel="Copied"
+              class="border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            />
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

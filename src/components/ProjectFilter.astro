@@ -1,0 +1,47 @@
+---
+interface Props {
+  categories: string[];
+}
+
+const { categories } = Astro.props;
+---
+
+<div class="mt-5 flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter projects by domain">
+  {
+    categories.map((cat, index) => (
+      <button
+        type="button"
+        role="tab"
+        aria-selected={index === 0 ? 'true' : 'false'}
+        data-filter-btn={cat}
+        class="rounded-[5px] border px-3 py-1 font-mono text-[11px] font-medium transition-colors cursor-pointer aria-[selected=true]:border-[var(--accent)] aria-[selected=true]:bg-[var(--accent)] aria-[selected=true]:text-white dark:aria-[selected=true]:text-zinc-950 aria-[selected=false]:border-[var(--border)] aria-[selected=false]:bg-[var(--bg)] aria-[selected=false]:text-[var(--ink-muted)] aria-[selected=false]:hover:border-[var(--border-strong)] aria-[selected=false]:hover:text-[var(--ink)]"
+      >
+        {cat}
+      </button>
+    ))
+  }
+</div>
+
+<script is:inline>
+  (() => {
+    if (window.__projectFilterInit) return;
+    window.__projectFilterInit = true;
+
+    document.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-filter-btn]');
+      if (!btn) return;
+      const selected = btn.getAttribute('data-filter-btn');
+      const tablist = btn.closest('[role="tablist"]');
+      if (!tablist) return;
+
+      tablist.querySelectorAll('[data-filter-btn]').forEach((b) => {
+        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+      });
+
+      document.querySelectorAll('[data-project-card]').forEach((card) => {
+        const cat = card.getAttribute('data-category');
+        card.classList.toggle('hidden', selected !== 'All' && cat !== selected);
+      });
+    });
+  })();
+</script>
