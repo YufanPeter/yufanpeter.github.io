@@ -1,0 +1,80 @@
+---
+// One study note: the text of a Notion page, with its sections listed beside it.
+import 'katex/dist/katex.min.css';
+import '../../styles/demo.css';
+import '../../styles/note.css';
+import { getCollection, render } from 'astro:content';
+import { PROFILE } from '../../data/profile';
+
+export async function getStaticPaths() {
+  const notes = (await getCollection('notes')).sort((a, b) => a.data.order - b.data.order);
+  return notes.map((note, i) => ({ params: { id: note.id }, props: { note, next: notes[i + 1] } }));
+}
+
+const { note, next } = Astro.props;
+const { Content, headings } = await render(note);
+// Notes with few main sections list their sub-sections too
+const deepest = headings.filter((h) => h.depth <= 3).length < 4 ? 4 : 3;
+const sections = headings.filter((h) => h.depth <= deepest);
+const title = `${note.data.title} | ${PROFILE.displayName}`;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={note.data.summary} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={note.data.summary} />
+    <meta property="og:image" content={new URL(PROFILE.ogImage, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const dark = stored === 'dark' || (!stored && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+      })();
+    </script>
+  </head>
+  <body>
+    <main class="page">
+      <div class="top"><a href="/#notes">← Yufan Shi</a></div>
+      <p class="course">{note.data.course}</p>
+      <h1>{note.data.title}</h1>
+      <div class="note">
+        <nav class="toc" aria-label="Sections">
+          {sections.map((h) => <a class={`d${h.depth}`} href={`#${h.slug}`}>{h.text}</a>)}
+        </nav>
+        <article class="prose" lang="zh-CN">
+          <Content />
+          {next && (
+            <p class="next" lang="en">Next: <a href={`/notes/${next.id}`}>{next.data.title} →</a></p>
+          )}
+        </article>
+      </div>
+    </main>
+    <script>
+      // Mark the section being read
+      const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+      const heads = [...document.querySelectorAll<HTMLElement>('.prose :is(h2, h3, h4)')].filter((h) => links.has(h.id));
+      const mark = () => {
+        const current = heads.findLast((h) => h.getBoundingClientRect().top < 140) ?? heads[0];
+        links.forEach((a, id) => a.classList.toggle('here', id === current?.id));
+      };
+      addEventListener('scroll', mark, { passive: true });
+      mark();
+    </script>
+  </body>
+</html>

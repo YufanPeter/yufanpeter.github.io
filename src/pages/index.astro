@@ -8,6 +8,12 @@ const projects = (await getCollection('projects', (p) => p.data.featured)).sort(
   (a, b) => a.data.order - b.data.order,
 );
 
+const notes = (await getCollection('notes')).sort((a, b) => a.data.order - b.data.order);
+const courses = [...new Set(notes.map((n) => n.data.course))].map((course) => ({
+  course,
+  notes: notes.filter((n) => n.data.course === course),
+}));
+
 const title = `${PROFILE.displayName} — AI Systems`;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const ogImageUrl = new URL(PROFILE.ogImage, Astro.site);
@@ -414,6 +420,32 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
         color: var(--ink);
       }
 
+      .course h3 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+      .course ul {
+        margin: 6px 0 0;
+        padding-left: 22px;
+        list-style: '–  ';
+        color: var(--ink-faint);
+      }
+      .course li {
+        padding: 2px 0;
+      }
+      .course a {
+        color: var(--ink-soft);
+        text-decoration: none;
+        background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 85% / 0% 40%;
+        transition: background-size 0.35s ease, color 0.2s ease;
+      }
+      .course a:hover {
+        color: var(--ink);
+        background-size: 100% 40%;
+      }
+
       .pub-title {
         font-size: 19px;
         font-weight: 600;
@@ -528,6 +560,7 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
             <a href="#experience">experience</a>
             <a href="#projects">projects</a>
             <a href="#publication">publication</a>
+            <a href="#notes">notes</a>
           </nav>
           <button class="theme" id="theme" type="button" aria-label="Toggle dark mode">☾</button>
         </div>
@@ -635,6 +668,22 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
                 <div class="role">{edu.degree}</div>
                 <div class="faint">{edu.details}</div>
               </div>
+            </div>
+          ))
+        }
+      </section>
+
+      <section id="notes">
+        <h2><span class="drawn">Study Notes<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d={UNDERLINE} pathLength="1" vector-effect="non-scaling-stroke" /></svg></span></h2>
+        {
+          courses.map(({ course, notes }) => (
+            <div class="course">
+              <h3>{course}</h3>
+              <ul>
+                {notes.map(({ id, data }) => (
+                  <li><a href={`/notes/${id}`}>{data.title}</a></li>
+                ))}
+              </ul>
             </div>
           ))
         }

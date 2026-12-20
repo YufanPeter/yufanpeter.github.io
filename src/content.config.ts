@@ -37,4 +37,16 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { projects };
+/** Study notes, imported from Notion. */
+const notes = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/notes' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    /** Notes are grouped under their course on the homepage. */
+    course: z.string(),
+    order: z.number(),
+  }),
+});
+
+export const collections = { projects, notes };
