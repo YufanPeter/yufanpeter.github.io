@@ -19,6 +19,7 @@ metrics:
     label: "Cold TTFT (p50)"
 award: "Outstanding Project Award, ByteDance AI Full-Stack Challenge"
 repoUrl: "https://github.com/YufanPeter/E-commerce-AI-Agent"
+demoPath: "/ecommerce-agent"
 image: "/images/cartpilot-handdrawn-pipeline-v4.png"
 imageAlt: "CartPilot pipeline: text and voice enter a function router while images use VLM extraction and bypass routing; seven deterministic tools query SQLite and hybrid retrieval, streaming ToolResult over SSE to SwiftUI."
 highlights:

@@ -27,6 +27,8 @@ const projects = defineCollection({
     orgLogo: z.string().optional(),
     orgLogoInvertDark: z.boolean().optional(),
     repoUrl: z.url(),
+    /** Site path of a demo page; the homepage row links here instead of the repo. */
+    demoPath: z.string().startsWith('/').optional(),
     secondaryRepoUrl: z.url().optional(),
     secondaryRepoLabel: z.string().optional(),
     image: z.string().optional(),

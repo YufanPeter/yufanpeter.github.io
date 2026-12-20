@@ -1,0 +1,160 @@
+[
+ {
+  "id": "search",
+  "offset": 0.98,
+  "phases": [
+   [
+    "Route",
+    1097
+   ],
+   [
+    "Understand",
+    1626
+   ],
+   [
+    "Plan",
+    1322
+   ],
+   [
+    "Run",
+    2047
+   ]
+  ],
+  "budget": 100,
+  "lanes": [
+   {
+    "name": "Headphones",
+    "pick": "PowerLocus",
+    "rating": 4.3,
+    "price": 23.99,
+    "changed": false
+   },
+   {
+    "name": "Wall charger",
+    "pick": "TT&C",
+    "rating": 4.7,
+    "price": 9.99,
+    "changed": false
+   },
+   {
+    "name": "iPhone 13 case",
+    "pick": "JETech",
+    "rating": 4.6,
+    "price": 9.99,
+    "changed": false
+   }
+  ],
+  "total": 43.97
+ },
+ {
+  "id": "refine",
+  "offset": 1.02,
+  "phases": [
+   [
+    "Route",
+    1192
+   ],
+   [
+    "Understand",
+    2707
+   ],
+   [
+    "Plan",
+    1324
+   ],
+   [
+    "Run",
+    2809
+   ]
+  ],
+  "budget": 80,
+  "lanes": [
+   {
+    "name": "Headphones",
+    "pick": "Soundcore",
+    "rating": 4.5,
+    "price": 63.99,
+    "changed": true
+   },
+   {
+    "name": "Wall charger",
+    "pick": "FANGBEN",
+    "rating": 4.8,
+    "price": 5.99,
+    "changed": true
+   },
+   {
+    "name": "iPhone 13 case",
+    "pick": "JETech",
+    "rating": 4.6,
+    "price": 9.99,
+    "changed": false
+   }
+  ],
+  "total": 79.97
+ },
+ {
+  "id": "compare",
+  "offset": 0.98,
+  "phases": [
+   [
+    "Route",
+    1197
+   ],
+   [
+    "Compare",
+    9
+   ],
+   [
+    "Write",
+    1677
+   ]
+  ]
+ },
+ {
+  "id": "reviews",
+  "offset": 0.87,
+  "phases": [
+   [
+    "Route",
+    1203
+   ],
+   [
+    "Look up",
+    9
+   ],
+   [
+    "Write",
+    1205
+   ]
+  ]
+ },
+ {
+  "id": "cart",
+  "offset": -0.47,
+  "phases": [
+   [
+    "Route",
+    1282
+   ],
+   [
+    "Add to cart",
+    118
+   ]
+  ]
+ },
+ {
+  "id": "checkout",
+  "offset": 0.9,
+  "phases": [
+   [
+    "Route",
+    1190
+   ],
+   [
+    "Place order",
+    4
+   ]
+  ]
+ }
+]

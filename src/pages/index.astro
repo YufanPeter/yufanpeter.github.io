@@ -361,11 +361,34 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
         font-size: 15.5px;
       }
 
-      a.project {
+      /* The title link covers the whole row; the GitHub icon sits above it. */
+      .cover {
         text-decoration: none;
-        display: flex;
       }
-      a.project h3 {
+      .cover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+      .repo {
+        position: relative;
+        z-index: 1;
+        display: inline-block;
+        padding: 6px;
+        margin: -6px 0 -6px 4px;
+        vertical-align: -4px;
+        color: var(--ink-soft);
+        transition: color 0.2s ease;
+      }
+      .repo svg {
+        display: block;
+        width: 19px;
+        height: 19px;
+      }
+      .repo:hover {
+        color: var(--pen);
+      }
+      .project h3 {
         display: inline;
         background-image: linear-gradient(var(--marker), var(--marker));
         background-repeat: no-repeat;
@@ -373,7 +396,7 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
         background-size: 0% 40%;
         transition: background-size 0.35s ease;
       }
-      a.project:hover h3 {
+      .project:hover h3 {
         background-size: 100% 40%;
       }
       .arrow {
@@ -383,7 +406,7 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
         opacity: 0;
         transition: opacity 0.2s ease;
       }
-      a.project:hover .arrow {
+      .project:hover .arrow {
         opacity: 1;
       }
       .award {
@@ -463,14 +486,23 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
           text-align: center;
         }
         .entry {
-          gap: 12px;
+          display: grid;
+          grid-template-columns: 40px minmax(0, 1fr);
+          gap: 0 14px;
         }
         .entry img {
+          grid-row: 1 / span 2;
           width: 40px;
           height: 40px;
         }
         .entry .when {
-          font-size: 18px;
+          grid-area: 1 / 2;
+          justify-self: start;
+          margin: 0;
+          font-size: 19px;
+        }
+        .entry > div {
+          grid-area: 2 / 2;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -553,23 +585,38 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
         <h2><span class="drawn">Projects<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d={UNDERLINE} pathLength="1" vector-effect="non-scaling-stroke" /></svg></span></h2>
         {
           projects.map(({ data }) => (
-            <a class="project entry" href={data.repoUrl} target="_blank" rel="noopener noreferrer">
+            <div class="project entry">
               <span class="when">{data.period}</span>
               {data.orgLogo && (
                 <img src={data.orgLogo} alt="" width="48" height="48" class={data.orgLogoInvertDark ? 'invert' : undefined} />
               )}
               <div>
                 <h3>
-                  {data.title}
-                  {data.subtitle && ` — ${data.subtitle}`}
+                  <a
+                    class="cover"
+                    href={data.demoPath ?? data.repoUrl}
+                    target={data.demoPath ? undefined : '_blank'}
+                    rel={data.demoPath ? undefined : 'noopener noreferrer'}
+                  >
+                    {data.title}
+                    {data.subtitle && ` — ${data.subtitle}`}
+                  </a>
                 </h3>
                 {data.context && <span class="faint"> ({data.context})</span>}
-                <span class="arrow" aria-hidden="true">→</span>
+                {data.demoPath ? (
+                  <a class="repo" href={data.repoUrl} target="_blank" rel="noopener noreferrer" aria-label={`${data.title} on GitHub`} title="Code on GitHub">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.58.23 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+                    </svg>
+                  </a>
+                ) : (
+                  <span class="arrow" aria-hidden="true">→</span>
+                )}
                 <div class="sub">
                   {data.award && <span class="award marker">{data.award}.</span>} {data.summary}
                 </div>
               </div>
-            </a>
+            </div>
           ))
         }
       </section>
