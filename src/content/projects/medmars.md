@@ -1,6 +1,6 @@
 ---
 title: "Multi-Agent Medical Assistant"
-context: "Individual Project"
+context: "Team Project"
 summary: "Safety-aware LangGraph medical assistant coordinating specialized diagnosis, medication GraphRAG, general medical QA, and vision agents."
 order: 3
 featured: true
