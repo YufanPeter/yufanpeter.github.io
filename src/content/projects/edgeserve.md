@@ -19,6 +19,7 @@ metrics:
   - value: "−26%"
     label: "p99 Latency"
 repoUrl: "https://github.com/YufanPeter/Memory-Aware-Agent-Edge-Serving"
+demoPath: "/agent-serving"
 highlights:
   - "Deduplicates the 1.4k-token shared system prompt via a llama-server patch that forks prefix KV, plus peak-KV admission — cutting per-agent KV by ~60%."
   - "Debugged a slot-fork accounting race down to zero KV-pool overflows across 10,500 tasks, monitored with Prometheus + Grafana."

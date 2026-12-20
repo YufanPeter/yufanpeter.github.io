@@ -1,0 +1,579 @@
+---
+// Replays of recorded benchmark runs, drawn as lines over the run's own clock.
+// Data: src/data/agent-serving-runs.json ([seconds, value] points from the runs' events.jsonl)
+// and src/data/agent-serving-trim.json (one search result: [tokens, BM25 score, kept] per sentence;
+// scores from the project's own scorer, tokens split by sentence length within the logged totals).
+import DemoPage from '../layouts/DemoPage.astro';
+import ServingDrawing from '../components/ServingDrawing.astro';
+import runs from '../data/agent-serving-runs.json';
+import trim from '../data/agent-serving-trim.json';
+
+const tabs = [
+  ['trim', 'Selective KV'],
+  ['rush', 'Less waiting'],
+  ['race', 'Faster'],
+];
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+// Both charts list the same two policies in the same order.
+const SIDES = [
+  ['keep', 'Full KV'],
+  ['cut', 'Selective KV'],
+];
+const charts = [
+  {
+    id: 'rush',
+    title: 'Fewer agents wait in line',
+    note: 'When the KV cache is full, new agents have to wait. This is how many were waiting during one busy period.',
+    unit: 'waiting',
+    lines: runs.rush,
+    x: 95,
+    y: 30,
+    xTicks: [0, 30, 60, 90],
+    yTicks: [0, 10, 20, 30],
+    label: 'Agents waiting in line during one busy period. The line peaks at 28 with full KV and at 18 with Selective KV.',
+  },
+  {
+    id: 'race',
+    title: '200 questions, done 29 seconds sooner',
+    note: 'With less KV per agent, more agents fit at once. Both sides got the same 200 questions and the same 16,384-token cache.',
+    unit: 'answered',
+    lines: runs.race,
+    x: 220,
+    y: 200,
+    xTicks: [0, 60, 120, 180],
+    yTicks: [0, 50, 100, 150, 200],
+    label: 'Questions answered over time. All 200 are done in 3:37 with full KV and in 3:08 with Selective KV.',
+  },
+];
+
+// One agent's KV after a search: its question and thoughts around the 47 sentences it found.
+const KV_TOKENS = 1399;
+const segments = [
+  { tokens: 51, score: null, keep: true },
+  ...trim.map(([tokens, score, keep]) => ({ tokens, score, keep: !!keep })),
+  { tokens: 34, score: null, keep: true },
+];
+const steps = [
+  ['Read', 'The model reads all 47 sentences once.'],
+  ['Score', 'BM25 rates each one. Taller is more useful.'],
+  ['Cut', '25 weak ones leave the cache in 2.5 ms.'],
+  ['Reuse', 'The rest closes up. Nothing is recomputed.'],
+];
+
+const results = [
+  ['+20.7%', 'correct answers per minute at peak, from 27.8 to 33.6'],
+  ['−26%', 'p99 task time at 80% load, from 38.6 s to 28.5 s'],
+  ['−27%', 'KV held per agent, from 946 to 688 tokens'],
+  ['~60%', 'less KV per agent by sharing the prompt'],
+  ['0.638', 'answer F1, against 0.627 with full KV'],
+];
+const limits = [
+  ['New agents wait', 'An agent starts only when its expected peak fits. The KV cache never overflowed in 10,500 tasks.'],
+  ['Idle agents step aside', 'An agent waiting on a search can give up its KV, then rebuild it when the result arrives.'],
+  ['Cuts line up with tokens', 'If cutting a sentence would change the tokens around it, the sentence stays.'],
+];
+const description = 'Replays of agents sharing one small GPU memory, with and without trimming what they have already read.';
+---
+
+<DemoPage
+  heading="Memory-Aware Agent Serving"
+  description={description}
+  lede="Agents share one KV cache on the GPU, and it fills up with search results they have already read. Selective KV cuts out the sentences that no longer help."
+  repo="https://github.com/YufanPeter/Memory-Aware-Agent-Edge-Serving"
+>
+  <div class="asks" role="group" aria-label="Choose a recorded run">
+    {tabs.map(([id, name], i) => (
+      <button type="button" data-run={id} aria-pressed={i === 0 ? 'true' : 'false'}><span class="q">{name}</span></button>
+    ))}
+  </div>
+
+  <div class="scenes">
+    {charts.map((c) => (
+      <section class:list={['scene']} data-scene={c.id} data-lines={JSON.stringify(c.lines)} data-x={c.x} data-y={c.y}>
+        <div class="scene-top">
+          <h2>{c.title}</h2>
+          <span class="clock">0:00</span>
+        </div>
+        <p class="note">{c.note}</p>
+        <ul class="legend">
+          {SIDES.map(([side, name]) => (
+            <li class={side}><i></i>{name} <b>0</b> {c.unit}</li>
+          ))}
+        </ul>
+        <div class="chart" role="img" aria-label={c.label}>
+          {c.yTicks.map((v) => (<span class="y" style={`bottom:${(v / c.y) * 100}%`}>{v}</span>))}
+          {c.xTicks.map((v) => (<span class="x" style={`left:${(v / c.x) * 100}%`}>{clock(v)}</span>))}
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {c.lines.map((line, k) => (
+              <path class={SIDES[k][0]} d={'M' + line.map(([t, v]) => `${((t / c.x) * 100).toFixed(2)} ${(100 - (v / c.y) * 100).toFixed(2)}`).join('L')} />
+            ))}
+          </svg>
+          {SIDES.map(([side], k) => (
+            <i class:list={['dot', side]}>{c.id === 'race' && <span>{clock(c.lines[k].at(-1)![0])}</span>}</i>
+          ))}
+          <i class="cursor" hidden></i>
+        </div>
+      </section>
+    ))}
+
+    <section class="scene current" data-scene="trim">
+      <div class="scene-top">
+        <h2>Cut what the agent no longer needs</h2>
+        <span class="clock"><b id="held">0</b> tokens</span>
+      </div>
+      <p class="note">One agent's KV cache after a search. Each bar is a sentence it found.</p>
+      <div class="cache" role="img" aria-label="One agent's KV cache shrinks from 1,399 to 707 tokens when 25 of 47 sentences are cut.">
+        <div class="prompt">shared prompt</div>
+        <div class="own-kv" id="kv">
+          <div class="freed" id="freed"><span>692 tokens free for other agents</span></div>
+          {segments.map((s) => (
+            <i class:list={{ own: s.score === null }} data-share={((s.tokens / KV_TOKENS) * 100).toFixed(3)} data-score={s.score ?? 1} data-keep={s.keep ? '' : undefined}></i>
+          ))}
+        </div>
+      </div>
+      <ol class="stages">
+        {steps.map(([name, what]) => (<li><b>{name}</b> {what}</li>))}
+      </ol>
+    </section>
+  </div>
+
+  <button class="control" id="control" type="button" data-state="play" aria-label="Play">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="play" d="M8 5.2 L18.6 12 L8 18.8 Z"></path>
+      <path class="pause" d="M8.5 5.5 V18.5 M15.5 5.5 V18.5"></path>
+      <path class="replay" d="M5 12 A7 7 0 1 0 7.6 6.6 M8.2 2.8 L7.3 7 L11.4 7.9"></path>
+    </svg>
+  </button>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <div class="sheet" tabindex="0" role="group" aria-label="Architecture drawing">
+      <ServingDrawing />
+    </div>
+  </section>
+
+  <div class="more">
+    <section>
+      <h2>Measured results</h2>
+      <dl>{results.map(([n, label]) => (<><dt>{n}</dt><dd>{label}</dd></>))}</dl>
+    </section>
+    <section>
+      <h2>When the cache is full</h2>
+      {limits.map(([name, detail]) => (<><h3>{name}</h3><p>{detail}</p></>))}
+    </section>
+  </div>
+
+  <p class="fine">
+    Recorded on an NVIDIA A10G, replayed faster. Both sides share the prompt and control admission, so only Selective KV differs.  The 200-question chart shows each side's median run. Questions are from HotpotQA.
+  </p>
+</DemoPage>
+
+<style is:global>
+  :root {
+    --keep: #c93a34;
+    --cut: #1f4fb8;
+    --free: rgba(70, 90, 130, 0.12);
+  }
+  .dark {
+    --keep: #e0685c;
+    --cut: #5b8bea;
+    --free: rgba(255, 255, 255, 0.1);
+  }
+  .js .scene:not(.current) {
+    display: none;
+  }
+  .scene h2 {
+    font-size: 28px;
+  }
+  .scene-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 20px;
+  }
+  .clock {
+    white-space: nowrap;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--pen);
+  }
+  .note {
+    margin: 8px 0 0;
+    max-width: 75ch;
+    color: var(--ink-soft);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 44px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ink-soft);
+  }
+  .legend i {
+    display: inline-block;
+    width: 22px;
+    height: 3px;
+    margin-right: 10px;
+    vertical-align: 5px;
+    border-radius: 2px;
+    background: var(--side);
+  }
+  .legend b {
+    display: inline-block;
+    min-width: 1.7em;
+    margin-left: 8px;
+    text-align: right;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .keep {
+    --side: var(--keep);
+  }
+  .cut {
+    --side: var(--cut);
+  }
+  .chart {
+    position: relative;
+    height: 340px;
+    margin: 26px 12px 44px 40px;
+    touch-action: pan-y;
+  }
+  .chart svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .chart path {
+    fill: none;
+    stroke: var(--side);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .chart .x,
+  .chart .y {
+    position: absolute;
+    font-size: 15px;
+    line-height: 1;
+    color: var(--ink-faint);
+  }
+  .chart .y {
+    left: -40px;
+    right: 0;
+    transform: translateY(50%);
+  }
+  .chart .y::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto 40px;
+    border-top: 1px solid var(--grid-major);
+  }
+  .chart .x {
+    top: calc(100% + 14px);
+    transform: translateX(-50%);
+  }
+  .dot {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    margin: -5.5px;
+    border-radius: 50%;
+    background: var(--side);
+    box-shadow: 0 0 0 2px var(--paper);
+  }
+  .dot span {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ink);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .dot.end span {
+    opacity: 1;
+  }
+  .cursor {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--ink-faint);
+  }
+  .clock b {
+    font-weight: 600;
+  }
+  .cache {
+    display: flex;
+    gap: 5px;
+    height: 150px;
+    margin: 30px 0 26px;
+  }
+  .cache .prompt {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 92px;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.2;
+    color: var(--ink-soft);
+    background: repeating-linear-gradient(135deg, var(--grid-major) 0 2px, transparent 2px 7px);
+    box-shadow: inset 0 0 0 1.5px var(--ink-faint);
+  }
+  .own-kv {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--free);
+  }
+  .own-kv i {
+    flex: none;
+    height: 100%;
+    background: var(--cut) content-box;
+    padding-right: 1.5px;
+  }
+  .own-kv .own {
+    background-color: var(--ink-faint);
+  }
+  .own-kv .weak {
+    background-color: var(--keep);
+  }
+  .freed {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: grid;
+    place-items: center;
+    padding: 0 10px;
+    text-align: center;
+    line-height: 1.3;
+    color: var(--ink-soft);
+    border: 1.5px dashed var(--ink-faint);
+    opacity: 0;
+  }
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 30px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+  .stages li {
+    padding-top: 10px;
+    border-top: 2px solid var(--grid-major);
+    transition:
+      opacity 0.4s ease,
+      border-color 0.4s ease;
+  }
+  .stages b {
+    display: block;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .js .stages li:not(.reached) {
+    opacity: 0.4;
+  }
+  .stages .now {
+    border-color: var(--pen);
+  }
+  @media (max-width: 740px) {
+    .scene h2,
+    .clock {
+      font-size: 23px;
+    }
+    .cache {
+      height: 120px;
+      margin: 22px 0;
+    }
+    .cache .prompt {
+      width: 56px;
+      font-size: 13.5px;
+    }
+    .own-kv i {
+      padding-right: 1px;
+    }
+    .freed {
+      font-size: 14.5px;
+    }
+    .stages {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 20px;
+    }
+    .chart {
+      height: 250px;
+      margin-top: 22px;
+    }
+    .legend b {
+      font-size: 21px;
+    }
+  }
+</style>
+
+<script>
+  const $ = (id: string) => document.getElementById(id)!;
+  const control = $('control');
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-run]')];
+  const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CHART_MS = 11000; // every chart draws in the same time
+
+  // Selective KV, slowed down: when each step starts, in ms
+  const READ = 500;
+  const SCORE = 2700;
+  const CUT = 5200;
+  const CLOSE = 6100; // the weak sentences turn red first, then the gaps close
+  const REUSE = 7900;
+  const segments = [...document.querySelectorAll<HTMLElement>('#kv i')].map((el) => ({
+    el,
+    share: Number(el.dataset.share),
+    score: Math.max(0.05, Number(el.dataset.score)),
+    keep: el.dataset.keep !== undefined,
+  }));
+  const ease = (x: number) => {
+    const t = Math.max(0, Math.min(1, x));
+    return t * t * (3 - 2 * t);
+  };
+
+  let scene = scenes.find((s) => s.dataset.scene === 'trim')!;
+  let elapsed = 0;
+  let playing = false;
+  let last = 0;
+  let hover: number | null = null; // seconds under the pointer
+
+  const isTrim = () => scene.dataset.scene === 'trim';
+  const length = () => (isTrim() ? 9600 : CHART_MS);
+
+  // Value at a moment, on the same straight segments the path draws
+  const at = (line: number[][], t: number) => {
+    const i = line.findIndex((p) => p[0] >= t);
+    if (i < 0) return line.at(-1)![1];
+    if (i === 0) return line[0][1];
+    const [a, b] = [line[i - 1], line[i]];
+    return a[1] + ((b[1] - a[1]) * (t - a[0])) / (b[0] - a[0]);
+  };
+  const drawChart = () => {
+    const lines: number[][][] = JSON.parse(scene.dataset.lines!);
+    const [maxX, maxY] = [Number(scene.dataset.x), Number(scene.dataset.y)];
+    const end = Math.max(...lines.map((l) => l.at(-1)![0]));
+    const now = Math.min(1, elapsed / CHART_MS) * end;
+    const shown = hover === null ? now : Math.min(hover, now);
+    scene.querySelector('svg')!.style.clipPath = `inset(-8px ${100 - (now / maxX) * 100}% -8px -8px)`;
+    const dots = scene.querySelectorAll<HTMLElement>('.dot');
+    const values = scene.querySelectorAll('.legend b');
+    lines.forEach((line, k) => {
+      const t = Math.min(shown, line.at(-1)![0]);
+      dots[k].style.left = `${(t / maxX) * 100}%`;
+      dots[k].style.bottom = `${(at(line, t) / maxY) * 100}%`;
+      dots[k].classList.toggle('end', t === line.at(-1)![0]);
+      values[k].textContent = String(Math.round(at(line, t)));
+    });
+    const cursor = scene.querySelector<HTMLElement>('.cursor')!;
+    cursor.hidden = hover === null;
+    cursor.style.left = `${(shown / maxX) * 100}%`;
+    scene.querySelector('.clock')!.textContent = `${Math.floor(shown / 60)}:${String(Math.floor(shown % 60)).padStart(2, '0')}`;
+  };
+  const drawTrim = () => {
+    const closing = ease((elapsed - CLOSE) / 1400);
+    const restored = ease((elapsed - REUSE) / 600);
+    let filled = 0;
+    let arrived = 0;
+    segments.forEach(({ el, share, score, keep }, i) => {
+      const seen = ease((elapsed - READ - i * 28) / 300);
+      const scored = ease((elapsed - SCORE - i * 28) / 400) * (1 - restored);
+      const width = keep ? share : share * (1 - closing);
+      el.style.width = `${width}%`;
+      el.style.height = `${(1 - scored * (1 - score)) * 100}%`;
+      el.style.opacity = String(seen);
+      el.style.paddingRight = width < 0.05 ? '0' : '';
+      el.classList.toggle('weak', !keep && elapsed >= CUT);
+      filled += width;
+      arrived += width * seen;
+    });
+    $('held').textContent = Math.round((arrived / 100) * 1399).toLocaleString('en-US');
+    $('freed').style.left = `${filled}%`;
+    $('freed').style.opacity = String(restored);
+    const step = [READ, SCORE, CUT, REUSE].filter((ms) => elapsed >= ms).length - 1;
+    scene.querySelectorAll('.stages li').forEach((li, i) => {
+      li.classList.toggle('reached', i <= step);
+      li.classList.toggle('now', i === step);
+    });
+  };
+  const draw = () => (isTrim() ? drawTrim() : drawChart());
+
+  const label = (state: 'play' | 'pause' | 'replay') => {
+    control.dataset.state = state;
+    control.setAttribute('aria-label', state[0].toUpperCase() + state.slice(1));
+  };
+  const tick = (time: number) => {
+    if (!playing) return;
+    elapsed += Math.max(0, Math.min(100, time - last)); // a frame can be stamped before the click
+    last = time;
+    draw();
+    if (elapsed >= length()) {
+      playing = false;
+      label('replay');
+    } else requestAnimationFrame(tick);
+  };
+  const play = () => {
+    playing = true;
+    last = performance.now();
+    label('pause');
+    requestAnimationFrame(tick);
+  };
+  const restart = () => {
+    const wasPlaying = playing;
+    elapsed = reduced ? length() : 0;
+    hover = null;
+    draw();
+    if (reduced) control.hidden = true;
+    else if (wasPlaying) last = performance.now();
+    else play();
+  };
+
+  control.addEventListener('click', () => {
+    if (playing) {
+      playing = false;
+      label('play');
+    } else if (control.dataset.state === 'replay') restart();
+    else play();
+  });
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      scene = scenes.find((s) => s.dataset.scene === button.dataset.run)!;
+      scenes.forEach((s) => s.classList.toggle('current', s === scene));
+      restart();
+    }),
+  );
+  // Pointing at the chart reads both lines at that moment
+  document.querySelectorAll<HTMLElement>('.chart').forEach((chart) => {
+    chart.addEventListener('pointermove', (event) => {
+      const box = chart.getBoundingClientRect();
+      hover = Math.max(0, Math.min(1, (event.clientX - box.left) / box.width)) * Number(scene.dataset.x);
+      draw();
+    });
+    chart.addEventListener('pointerleave', () => {
+      hover = null;
+      draw();
+    });
+  });
+  restart();
+</script>
