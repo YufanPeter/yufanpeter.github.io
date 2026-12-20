@@ -73,6 +73,17 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
         const current = heads.findLast((h) => h.getBoundingClientRect().top < 140) ?? heads[0];
         links.forEach((a, id) => a.classList.toggle('here', id === current?.id));
       };
+      // Jumping to a section replaces the address instead of adding to history,
+      // so Back leaves the note rather than stepping through sections
+      links.forEach((a, id) =>
+        a.addEventListener('click', (e) => {
+          const target = document.getElementById(id);
+          if (!target) return;
+          e.preventDefault();
+          target.scrollIntoView();
+          history.replaceState(history.state, '', a.hash);
+        }),
+      );
       addEventListener('scroll', mark, { passive: true });
       mark();
     </script>
