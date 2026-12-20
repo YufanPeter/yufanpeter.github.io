@@ -210,13 +210,21 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
         line-height: 0.95;
         color: var(--ink);
       }
+      /* Name on the left, links at the far end of the same line */
+      .heading {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px 24px;
+      }
       .links {
-        margin-top: 10px;
+        display: flex;
+        gap: 18px;
         font-family: 'Caveat', cursive;
         font-size: 24px;
       }
       .links a {
-        margin-right: 18px;
         color: var(--pen);
         text-decoration: none;
         position: relative;
@@ -474,8 +482,9 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
           font-size: 60px;
           text-align: center;
         }
-        .links {
-          text-align: center;
+        .heading {
+          flex-direction: column;
+          align-items: center;
         }
         .entry {
           display: grid;
@@ -531,19 +540,21 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
           <span class="tape t2"></span>
         </div>
         <div>
-          <h1 class="name">Yufan Shi</h1>
-          <div class="links">
-            {
-              links.map((l) => (
-                <a
-                  href={l.href}
-                  target={l.href.startsWith('http') ? '_blank' : undefined}
-                  rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                >
-                  {l.label}
-                </a>
-              ))
-            }
+          <div class="heading">
+            <h1 class="name">Yufan Shi</h1>
+            <div class="links">
+              {
+                links.map((l) => (
+                  <a
+                    href={l.href}
+                    target={l.href.startsWith('http') ? '_blank' : undefined}
+                    rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  >
+                    {l.label}
+                  </a>
+                ))
+              }
+            </div>
           </div>
           <p>
             Hi, I'm <strong>Yufan Shi</strong>, an M.S. student in Electrical and Computer Engineering at <strong>UC San Diego</strong>.
