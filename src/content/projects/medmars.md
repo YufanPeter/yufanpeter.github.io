@@ -19,6 +19,7 @@ metrics:
   - value: "47K"
     label: "Medical QA Records"
 repoUrl: "https://github.com/Cruise-pp/MedMARS"
+demoPath: "/medical-agent"
 image: "/images/medmars-handdrawn-pipeline-v4.png"
 imageAlt: "MedMARS pipeline: orchestrator handles safety, intent routing, and query rewriting; optional Vision Agent precedes Diagnosis, Medication GraphRAG, or General QA agents; evidence merges into a faithfulness-checked synthesizer."
 highlights:

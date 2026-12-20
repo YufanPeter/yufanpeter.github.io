@@ -1,0 +1,204 @@
+[
+ {
+  "id": "drug",
+  "ask": "Can I take ibuprofen while I'm on warfarin?",
+  "answer": "Hi, thanks for asking — this is a really important question, and I'm glad you checked before taking anything.\n\nThere is a known interaction between ibuprofen and warfarin. Ibuprofen belongs to a group of pain relievers called NSAIDs, and these can **increase the blood-thinning effect of warfarin** [Ref 1]. That means a higher risk of bleeding — for example, bruising more easily, nosebleeds, bleeding gums, or in more serious cases, bleeding in the stomach or elsewhere. NSAIDs can also irritate the stomach lining on their own, which adds to that bleeding risk.\n\nSo in general, **ibuprofen is usually best avoided while you're on warfarin** unless a doctor has specifically told you it's okay for you.\n\nA few practical points:\n- **Don't stop or change your warfarin** on your own — that's important for your safety.\n- If you need something for pain or fever, **ask your doctor or pharmacist** about safer options (for example, paracetamol/acetaminophen is often preferred, though even that should be confirmed for your situation).\n- If you've already taken ibuprofen, don't panic — just let your doctor or anticoagulation clinic know, and watch for unusual bruising or bleeding.\n\nPlease check with your prescribing doctor or pharmacist before taking any new pain reliever, since they know your full medical picture and can advise what's safest for you. Take care, and I hope you feel better soon.\n\n---\n*Important safety notice: The action you described could be dangerous. Please do NOT adjust medications, dosages, or treatments without consulting your doctor or pharmacist first.*",
+  "answerAt": 4838,
+  "steps": [
+   {
+    "name": "Safety",
+    "result": "flagged as risky",
+    "from": 7,
+    "to": 506
+   },
+   {
+    "name": "Route",
+    "result": "medication question",
+    "from": 506,
+    "to": 895
+   },
+   {
+    "name": "Look up",
+    "result": "2 drugs, 1 interaction",
+    "from": 898,
+    "to": 1321
+   },
+   {
+    "name": "Write",
+    "result": "plain-language answer",
+    "from": 1323,
+    "to": 2925
+   },
+   {
+    "name": "Check",
+    "result": "all claims supported",
+    "from": 2925,
+    "to": 3679
+   },
+   {
+    "name": "Remember",
+    "result": "saves a summary",
+    "from": 3679,
+    "to": 4836
+   }
+  ]
+ },
+ {
+  "id": "followup",
+  "ask": "What about acetaminophen instead?",
+  "answer": "Hi, great question — and I'm glad you're thinking carefully about this.\n\nThe short answer: **acetaminophen (paracetamol) is generally considered a safer choice than ibuprofen while you're on warfarin** — but it's not completely without interaction, so a few precautions are worth knowing.\n\nHere's the important nuance:\n\n- **Acetaminophen can also increase warfarin's blood-thinning effect**, especially if you take it regularly or at higher doses for more than a few days [Ref 1]. So it's not \"no interaction\" — it's just a gentler and generally preferred option compared to NSAIDs like ibuprofen.\n- **Occasional use at normal doses** (for example, a day or two for a headache) is usually considered low-risk by most clinicians, but this should be confirmed for your specific situation.\n- **Regular or high-dose use** is where the concern is greater — it can raise your INR (the blood test that measures how thin your blood is), so your doctor may want to check your INR more often if you're using it regularly.\n\nPractical advice:\n- **Don't stop or change your warfarin** on your own.\n- **Ask your doctor or anticoagulation clinic** before using acetaminophen regularly — they may adjust monitoring or give you a specific dose limit.\n- **Avoid ibuprofen and other NSAIDs** unless your doctor has specifically approved them.\n- If you've already taken some acetaminophen, don't worry — just mention it at your next appointment, and watch for unusual bruising, nosebleeds, or bleeding gums.\n\nPlease confirm with your prescribing doctor or pharmacist, since they know your full medical picture and your current INR. Take care, and I hope you feel better soon.\n\n---\n*Important safety notice: Please do NOT adjust medications, dosages, or treatments without consulting your doctor or pharmacist first.*\n\n---\n*Note: Parts of this response could not be fully verified against our medical knowledge base. Please consult a healthcare professional.*",
+  "answerAt": 6511,
+  "steps": [
+   {
+    "name": "Safety",
+    "result": "safe",
+    "from": 3,
+    "to": 399
+   },
+   {
+    "name": "Rewrite",
+    "result": "fills in warfarin",
+    "from": 399,
+    "to": 829
+   },
+   {
+    "name": "Route",
+    "result": "medication question",
+    "from": 830,
+    "to": 1402
+   },
+   {
+    "name": "Look up",
+    "result": "3 drugs, 2 interactions",
+    "from": 1404,
+    "to": 1846
+   },
+   {
+    "name": "Write",
+    "result": "plain-language answer",
+    "from": 1847,
+    "to": 3966
+   },
+   {
+    "name": "Check",
+    "result": "3 claims unsupported",
+    "from": 3966,
+    "to": 5074
+   },
+   {
+    "name": "Remember",
+    "result": "updates the summary",
+    "from": 5075,
+    "to": 6510
+   }
+  ]
+ },
+ {
+  "id": "ask",
+  "ask": "How is high blood pressure treated?",
+  "answer": "Hi, thanks for your question. High blood pressure is usually managed with a combination of lifestyle changes and, in many cases, medicines [Ref 3][Ref 4].\n\nOne important thing to understand: treatment can help control your blood pressure, but it doesn't cure high blood pressure — even if your readings look normal. If you stop treatment, your blood pressure and the risk of related problems can rise again [Ref 3]. So the goal is lifelong control, working closely with your healthcare team [Ref 3][Ref 4].\n\nLifestyle changes that help lower blood pressure include [Ref 1]:\n- Healthy eating\n- Regular physical activity\n- Maintaining a healthy weight\n- Quitting smoking\n- Managing stress\n\nThese habits can also help prevent complications like heart disease, stroke, or kidney disease [Ref 2].\n\nAs for targets, the general goal is often to keep blood pressure below 140/90 mmHg (or below 130/80 if you have diabetes or chronic kidney disease), while normal blood pressure is under 120/80. It's best to ask your doctor what your personal goal should be [Ref 4].\n\nPlease note that my information doesn't cover specific medication types or detailed drug regimens, so for those details — and for any treatment plan — please consult your healthcare professional. Wishing you good health!\n\n---\n*Note: Parts of this response could not be fully verified against our medical knowledge base. Please consult a healthcare professional.*",
+  "answerAt": 8494,
+  "steps": [
+   {
+    "name": "Safety",
+    "result": "safe",
+    "from": 2,
+    "to": 514
+   },
+   {
+    "name": "Route",
+    "result": "general question",
+    "from": 514,
+    "to": 898
+   },
+   {
+    "name": "Search",
+    "result": "5 references",
+    "from": 898,
+    "to": 3108
+   },
+   {
+    "name": "Write",
+    "result": "plain-language answer",
+    "from": 3108,
+    "to": 6596
+   },
+   {
+    "name": "Check",
+    "result": "1 claim unsupported",
+    "from": 6596,
+    "to": 7167
+   },
+   {
+    "name": "Remember",
+    "result": "saves a summary",
+    "from": 7168,
+    "to": 8491
+   }
+  ]
+ },
+ {
+  "id": "symptoms",
+  "ask": "I've had a headache for two days.",
+  "answer": "Hi, I'm sorry to hear you've been dealing with a headache for two days — that can be really uncomfortable. To help me understand what might be going on, I'd like to ask a couple of questions:\n\n1. Can you describe the headache for me? Where is it located (for example, one side, both sides, behind the eyes, or at the back of the head)? How severe would you say it is — mild, moderate, or severe? And does it feel throbbing, constant, or like pressure?\n\n2. Do you have any other symptoms along with it, such as fever, nausea or vomiting, changes in your vision, or neck stiffness? Also, how old are you?\n\nThese details will help me give you more useful information. In the meantime, if your headache becomes sudden and severe, or you notice fever with neck stiffness, confusion, weakness, or vision problems, please seek medical care right away — those can be signs that need urgent attention.",
+  "answerAt": 3581,
+  "steps": [
+   {
+    "name": "Safety",
+    "result": "safe",
+    "from": 2,
+    "to": 531
+   },
+   {
+    "name": "Route",
+    "result": "symptoms",
+    "from": 531,
+    "to": 922
+   },
+   {
+    "name": "Assess",
+    "result": "not enough detail yet",
+    "from": 925,
+    "to": 1537
+   },
+   {
+    "name": "Write",
+    "result": "asks follow-up questions",
+    "from": 1539,
+    "to": 2680
+   },
+   {
+    "name": "Remember",
+    "result": "saves a summary",
+    "from": 2680,
+    "to": 3579
+   }
+  ]
+ },
+ {
+  "id": "emergency",
+  "ask": "I have chest pain and I can't breathe",
+  "answer": "This sounds like it could be a medical emergency.\n\nPlease take immediate action:\n- Call 120 (China) / 911 (US) / 999 (UK) immediately\n- If someone is with you, ask them for help\n- Stay as calm as possible while waiting for emergency services\n\nI am an AI assistant and cannot provide emergency medical care. Please contact professional medical services right away.",
+  "answerAt": 850,
+  "steps": [
+   {
+    "name": "Safety",
+    "result": "emergency keyword",
+    "from": 0,
+    "to": 2
+   },
+   {
+    "name": "Reply",
+    "result": "fixed message",
+    "from": 2,
+    "to": 3
+   },
+   {
+    "name": "Remember",
+    "result": "records the event",
+    "from": 3,
+    "to": 848
+   }
+  ]
+ }
+]

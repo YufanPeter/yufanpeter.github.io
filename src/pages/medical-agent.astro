@@ -1,0 +1,407 @@
+---
+// Replay of real runs of the MedMARS command-line app, next to what each step did.
+// Data: src/data/medical-agent-demo.json (questions, answers and timings in ms from the recorded runs).
+import DemoPage from '../layouts/DemoPage.astro';
+import MedmarsDrawing from '../components/MedmarsDrawing.astro';
+import demo from '../data/medical-agent-demo.json';
+
+const text: Record<string, { name: string; title: string }> = {
+  drug: { name: 'Drug check', title: 'Looks it up, then checks itself' },
+  followup: { name: 'Follow-up', title: 'Understands a short follow-up' },
+  ask: { name: 'Ask', title: 'Answers from medical references' },
+  symptoms: { name: 'Symptoms', title: 'Asks before it guesses' },
+  emergency: { name: 'Emergency', title: 'Skips every agent, points to help' },
+};
+
+// The answers use a small Markdown subset: paragraphs, lists, bold, italics and rules.
+const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const inline = (s: string) => escape(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
+const markdown = (source: string) =>
+  source
+    .split(/\n{2,}|\n(?=---)|(?<=---)\n/)
+    .map((block) => {
+      if (block.trim() === '---') return '<hr>';
+      const lines = block.split('\n');
+      const first = lines.findIndex((l) => /^- /.test(l));
+      const intro = first < 0 ? lines : lines.slice(0, first);
+      const items = first < 0 ? [] : lines.slice(first);
+      return (
+        (intro.length ? `<p>${intro.map(inline).join('<br>')}</p>` : '') +
+        (items.length ? `<ul>${items.map((l) => `<li>${inline(l.replace(/^- /, ''))}</li>`).join('')}</ul>` : '')
+      );
+    })
+    .join('');
+
+const runs = demo.map((run) => ({ ...run, ...text[run.id], html: markdown(run.answer) }));
+const seconds = (ms: number) => (ms < 100 ? `${Math.max(1, ms)} ms` : `${(ms / 1000).toFixed(2)} s`);
+
+const results = [
+  ['96.5%', 'of 200 test questions find their reference in the top 5'],
+  ['0.81', 'mean reciprocal rank, so the right one is usually first'],
+  ['99.5%', 'of 200 drug names matched to the right DrugBank entry'],
+  ['16,407', 'medical answers and 10,562 drugs to look things up in'],
+];
+const safeguards = [
+  ['Emergencies come first', 'Emergencies and self-harm get a fixed message with real hotlines before any agent runs.'],
+  ['Answers get checked', 'Each answer is compared with the sources it used. If a claim has no support, a note says so.'],
+  ['Risky plans get a warning', 'If a plan sounds dangerous, the answer ends with a warning to ask a doctor or pharmacist.'],
+];
+
+const description = 'Replays of a multi-agent medical assistant in the terminal, next to what each step did.';
+const repo = 'https://github.com/Cruise-pp/MedMARS';
+const BANNER = `███╗   ███╗ ███████╗ ██████╗  ███╗   ███╗  █████╗  ██████╗  ███████╗
+████╗ ████║ ██╔════╝ ██╔══██╗ ████╗ ████║ ██╔══██╗ ██╔══██╗ ██╔════╝
+██╔████╔██║ █████╗   ██║  ██║ ██╔████╔██║ ███████║ ██████╔╝ ███████╗
+██║╚██╔╝██║ ██╔══╝   ██║  ██║ ██║╚██╔╝██║ ██╔══██║ ██╔══██╗ ╚════██║
+██║ ╚═╝ ██║ ███████╗ ██████╔╝ ██║ ╚═╝ ██║ ██║  ██║ ██║  ██║ ███████║
+╚═╝     ╚═╝ ╚══════╝ ╚═════╝  ╚═╝     ╚═╝ ╚═╝  ╚═╝ ╚═╝  ╚═╝ ╚══════╝`;
+---
+
+<DemoPage
+  heading="Multi-Agent Medical Assistant"
+  description={description}
+  lede="Real sessions from the command line, next to what each step did."
+  repo={repo}
+>
+  <div class="asks" role="group" aria-label="Choose a recorded run">
+    {
+      runs.map((run, i) => (
+        <button type="button" data-run={run.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <span class="q">{run.name}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="stage terminal-stage">
+    <div>
+      <div class="terminal">
+        <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>medmars</span></div>
+        <div class="screen" id="screen" tabindex="0" role="region" aria-label="Terminal session">
+          <pre class="banner" aria-hidden="true">{BANNER}</pre>
+          <p class="tagline">Multi-Agent Retrieval System for Medicine</p>
+          {
+            runs.map((run, i) => (
+              <div class:list={['session', { current: i === 0 }]} data-session={run.id} data-answer-at={run.answerAt}>
+                {run.id === 'followup' && (
+                  <>
+                    <p class="line"><b>You&gt;</b> {runs[0].ask}</p>
+                    <fieldset><legend>Assistant</legend><Fragment set:html={runs[0].html} /></fieldset>
+                  </>
+                )}
+                <p class="line live"><b>You&gt;</b> <span class="typed">{run.ask}</span></p>
+                <p class="thinking" hidden><span class="spin" aria-hidden="true">⠋</span> Thinking...</p>
+                <fieldset class:list={['answer', { alert: run.id === 'emergency' }]}>
+                  <legend>{run.id === 'emergency' ? 'Safety Alert' : 'Assistant'}</legend>
+                  <Fragment set:html={run.html} />
+                </fieldset>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+      <button class="control" id="control" type="button" data-state="play" aria-label="Play">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="play" d="M8 5.2 L18.6 12 L8 18.8 Z" />
+          <path class="pause" d="M8.5 5.5 V18.5 M15.5 5.5 V18.5" />
+          <path class="replay" d="M5 12 A7 7 0 1 0 7.6 6.6 M8.2 2.8 L7.3 7 L11.4 7.9" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="panels">
+      {
+        runs.map((run, i) => (
+          <section class:list={['panel', { current: i === 0 }]} data-panel={run.id}>
+            <h2>{run.title}</h2>
+            <table class="lanes steps">
+              <tbody>
+                {run.steps.map((step) => (
+                  <tr data-at={step.to}>
+                    <th scope="row">{step.name}</th>
+                    <td>{step.result}</td>
+                    <td class="money">{seconds(step.to - step.from)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <div class="sheet" tabindex="0" role="group" aria-label="Architecture drawing">
+      <MedmarsDrawing />
+    </div>
+  </section>
+
+  <div class="more">
+    <section>
+      <h2>Measured results</h2>
+      <dl>
+        {results.map(([n, label]) => (<><dt>{n}</dt><dd>{label}</dd></>))}
+      </dl>
+    </section>
+    <section>
+      <h2>Built to be careful</h2>
+      {safeguards.map(([name, detail]) => (<><h3>{name}</h3><p>{detail}</p></>))}
+    </section>
+  </div>
+
+  <p class="fine">
+    Recorded with DeepSeek in place of GPT-4o-mini. The fine-tuned diagnosis and image models were not run. This is a student project, not medical advice.
+  </p>
+</DemoPage>
+
+<style is:global>
+  .terminal-stage {
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 48px;
+  }
+  .terminal {
+    overflow: hidden;
+    border-radius: 12px;
+    background: #101216;
+    color: #d6d9de;
+    font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    box-shadow:
+      0 0 0 1px #33373f,
+      0 30px 60px -34px rgba(0, 0, 0, 0.7);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 14px;
+    background: #1a1d23;
+    color: #9299a5;
+    font-size: 12.5px;
+    line-height: 1;
+  }
+  .bar i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+  .bar i:nth-child(2) {
+    background: #febc2e;
+  }
+  .bar i:nth-child(3) {
+    background: #28c840;
+  }
+  .bar span {
+    flex: 1;
+    margin-right: 49px;
+    text-align: center;
+  }
+  .screen {
+    position: relative;
+    height: 540px;
+    overflow-y: auto;
+    padding: 18px 20px 26px;
+    container-type: inline-size;
+    scrollbar-color: #444a54 transparent;
+  }
+  .screen p {
+    margin: 0 0 12px;
+  }
+  /* 70 columns wide: sized from the container so the art never wraps or overflows */
+  .banner {
+    margin: 0;
+    color: #57c7d9;
+    font: 700 min(2.3cqw, 13px) / 1.16 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .screen .tagline {
+    margin: 12px 0 24px;
+    font-weight: 700;
+    color: #f1f3f5;
+  }
+  .js .session:not(.current) {
+    display: none;
+  }
+  .line b {
+    color: #7ddc88;
+  }
+  .line.typing .typed::after {
+    content: '';
+    display: inline-block;
+    width: 0.6em;
+    height: 1.15em;
+    margin-left: 1px;
+    vertical-align: -0.2em;
+    background: #d6d9de;
+  }
+  .thinking {
+    color: #57c7d9;
+    font-weight: 700;
+  }
+  .screen fieldset {
+    min-width: 0;
+    margin: 0 0 18px;
+    padding: 10px 18px 6px;
+    border: 1px solid #57c7d9;
+    border-radius: 7px;
+  }
+  .screen legend {
+    margin: 0 auto;
+    padding: 0 8px;
+    color: #57c7d9;
+    font-weight: 700;
+  }
+  .screen fieldset.alert {
+    border-color: #ff7b72;
+  }
+  .screen .alert legend {
+    color: #ff7b72;
+  }
+  .screen strong {
+    color: #fff;
+  }
+  .screen ul {
+    margin: 0 0 12px;
+    padding-left: 20px;
+  }
+  .screen li {
+    margin-bottom: 4px;
+  }
+  .screen hr {
+    margin: 14px 0;
+    border: 0;
+    border-top: 1px solid #444a54;
+  }
+  .steps {
+    margin-top: 20px;
+  }
+  .steps td {
+    padding-right: 10px;
+    line-height: 1.35;
+  }
+  .steps th {
+    width: 98px;
+    padding-right: 10px;
+  }
+  .steps .money {
+    padding-right: 0;
+    white-space: nowrap;
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 980px) {
+    .terminal-stage {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+    .js .terminal-stage .panel:not(.current) {
+      display: none;
+    }
+  }
+  @media (max-width: 740px) {
+    .terminal {
+      font-size: 13px;
+    }
+    .screen {
+      height: 430px;
+      padding: 14px 14px 20px;
+    }
+    .screen fieldset {
+      padding: 8px 12px 4px;
+    }
+  }
+</style>
+
+<script>
+  const $ = (id: string) => document.getElementById(id)!;
+  const screen = $('screen');
+  const control = $('control');
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-run]')];
+  const sessions = [...document.querySelectorAll<HTMLElement>('[data-session]')];
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SPINNER = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';
+  const LEAD = 600; // pause before typing
+  const PER_CHAR = 34;
+  const SENT = 350; // pause before the run starts
+  const HOLD = 500; // pause after the answer
+
+  const asks = new Map(sessions.map((s) => [s, s.querySelector('.typed')!.textContent!]));
+  let session = sessions[0];
+  let panel = panels[0];
+  let elapsed = 0;
+  let playing = false;
+  let last = 0;
+  let answered = false;
+
+  // Everything on screen is worked out from the elapsed time, so pausing and replaying stay exact.
+  const draw = () => {
+    const ask = asks.get(session)!;
+    const start = LEAD + ask.length * PER_CHAR + SENT;
+    const run = elapsed - start;
+    const answerAt = Number(session.dataset.answerAt);
+    const done = run >= answerAt;
+    session.querySelector('.typed')!.textContent = ask.slice(0, Math.max(0, Math.floor((elapsed - LEAD) / PER_CHAR)));
+    session.querySelector('.live')!.classList.toggle('typing', run < 0);
+    const thinking = session.querySelector<HTMLElement>('.thinking')!;
+    thinking.hidden = run < 0 || done;
+    thinking.firstElementChild!.textContent = SPINNER[Math.floor(Math.max(0, run) / 80) % SPINNER.length];
+    session.querySelector<HTMLElement>('.answer')!.hidden = !done;
+    panel.querySelectorAll<HTMLElement>('[data-at]').forEach((el) => el.classList.toggle('on', run >= Number(el.dataset.at)));
+
+    // Follow the prompt while it runs; once answered, start the reader at the question.
+    if (!done) screen.scrollTop = screen.scrollHeight;
+    else if (!answered) screen.scrollTop = session.querySelector<HTMLElement>('.live')!.offsetTop - 14;
+    answered = done;
+    return elapsed >= start + answerAt + HOLD;
+  };
+  const label = (state: 'play' | 'pause' | 'replay') => {
+    control.dataset.state = state;
+    control.setAttribute('aria-label', state[0].toUpperCase() + state.slice(1));
+  };
+  const tick = (time: number) => {
+    if (!playing) return;
+    elapsed += Math.min(100, time - last);
+    last = time;
+    if (draw()) {
+      playing = false;
+      label('replay');
+    } else requestAnimationFrame(tick);
+  };
+  const play = () => {
+    playing = true;
+    last = performance.now();
+    label('pause');
+    requestAnimationFrame(tick);
+  };
+  const restart = () => {
+    const wasPlaying = playing;
+    elapsed = reduced ? Infinity : 0;
+    answered = false;
+    draw();
+    if (reduced) control.hidden = true;
+    else if (wasPlaying) last = performance.now();
+    else play();
+  };
+
+  control.addEventListener('click', () => {
+    if (playing) {
+      playing = false;
+      label('play');
+    } else if (control.dataset.state === 'replay') restart();
+    else play();
+  });
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      const id = button.dataset.run!;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.run === id)));
+      sessions.forEach((s) => s.classList.toggle('current', s.dataset.session === id));
+      panels.forEach((p) => p.classList.toggle('current', p.dataset.panel === id));
+      session = sessions.find((s) => s.dataset.session === id)!;
+      panel = panels.find((p) => p.dataset.panel === id)!;
+      restart();
+    }),
+  );
+  restart();
+</script>
