@@ -1,6 +1,6 @@
 ---
 // Homepage, styled as a page from an engineer's notebook
-// (graph paper, handwritten headings, hand-drawn marks). Dark mode is a blueprint.
+// (graph paper, handwritten headings, hand-drawn marks).
 import { getCollection } from 'astro:content';
 import { PROFILE, EXPERIENCE, EDUCATION, PUBLICATION } from '../data/profile';
 
@@ -72,17 +72,17 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
         --tape: rgba(240, 220, 160, 0.75);
       }
       .dark {
-        --paper: #0e2442;
-        --grid: rgba(190, 215, 255, 0.07);
-        --grid-major: rgba(190, 215, 255, 0.13);
-        --margin: rgba(255, 140, 130, 0.35);
-        --ink: #eef3fb;
-        --ink-soft: #b9c6da;
-        --ink-faint: #7f91ad;
-        --pen: #9cc3ff;
-        --red: #ff8f87;
-        --marker: rgba(255, 214, 74, 0.28);
-        --tape: rgba(230, 240, 255, 0.18);
+        --paper: #0b0b0c;
+        --grid: rgba(255, 255, 255, 0.04);
+        --grid-major: rgba(255, 255, 255, 0.075);
+        --margin: rgba(245, 135, 124, 0.4);
+        --ink: #f3f3f1;
+        --ink-soft: #b4b4b1;
+        --ink-faint: #8e8e8b;
+        --pen: #86aefc;
+        --red: #f5877c;
+        --marker: rgba(255, 214, 74, 0.25);
+        --tape: rgba(255, 255, 255, 0.16);
       }
       * {
         box-sizing: border-box;
@@ -137,7 +137,7 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
         display: flex;
         justify-content: space-between;
         align-items: baseline;
-        font-size: 22px;
+        font-size: 27px;
         color: var(--ink-faint);
       }
       .topbar > div {
@@ -146,14 +146,14 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
         white-space: nowrap;
       }
       .topbar nav a {
-        margin-left: 18px;
+        margin-left: 24px;
         text-decoration: none;
       }
       .topbar nav a:hover {
         color: var(--pen);
       }
       .theme {
-        margin-left: 18px;
+        margin-left: 24px;
         border: 0;
         background: none;
         color: inherit;
@@ -361,7 +361,7 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
         font-size: 15.5px;
       }
 
-      /* The title link covers the whole row; the GitHub icon sits above it. */
+      /* On rows with a demo page, the title link covers the row; the GitHub icon sits above it. */
       .cover {
         text-decoration: none;
       }
@@ -388,8 +388,10 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
       .repo:hover {
         color: var(--pen);
       }
-      .project h3 {
+      #projects h3 {
         display: inline;
+      }
+      .project h3 {
         background-image: linear-gradient(var(--marker), var(--marker));
         background-repeat: no-repeat;
         background-position: 0 85%;
@@ -398,16 +400,6 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
       }
       .project:hover h3 {
         background-size: 100% 40%;
-      }
-      .arrow {
-        font-family: 'Caveat', cursive;
-        color: var(--pen);
-        margin-left: 6px;
-        opacity: 0;
-        transition: opacity 0.2s ease;
-      }
-      .project:hover .arrow {
-        opacity: 1;
       }
       .award {
         font-weight: 600;
@@ -528,7 +520,7 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
             <a href="#projects">projects</a>
             <a href="#publication">publication</a>
           </nav>
-          <button class="theme" id="theme" type="button" aria-label="Toggle blueprint mode">☾</button>
+          <button class="theme" id="theme" type="button" aria-label="Toggle dark mode">☾</button>
         </div>
       </header>
 
@@ -585,33 +577,22 @@ const LOOP = 'M24 31 C 22 9, 176 3, 190 27 C 200 50, 40 60, 14 38 C 2 26, 36 9, 
         <h2><span class="drawn">Projects<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d={UNDERLINE} pathLength="1" vector-effect="non-scaling-stroke" /></svg></span></h2>
         {
           projects.map(({ data }) => (
-            <div class="project entry">
+            <div class:list={['entry', { project: data.demoPath }]}>
               <span class="when">{data.period}</span>
               {data.orgLogo && (
                 <img src={data.orgLogo} alt="" width="48" height="48" class={data.orgLogoInvertDark ? 'invert' : undefined} />
               )}
               <div>
                 <h3>
-                  <a
-                    class="cover"
-                    href={data.demoPath ?? data.repoUrl}
-                    target={data.demoPath ? undefined : '_blank'}
-                    rel={data.demoPath ? undefined : 'noopener noreferrer'}
-                  >
-                    {data.title}
-                    {data.subtitle && ` — ${data.subtitle}`}
-                  </a>
+                  {data.demoPath ? <a class="cover" href={data.demoPath}>{data.title}</a> : data.title}
+                  {data.subtitle && ` — ${data.subtitle}`}
                 </h3>
                 {data.context && <span class="faint"> ({data.context})</span>}
-                {data.demoPath ? (
-                  <a class="repo" href={data.repoUrl} target="_blank" rel="noopener noreferrer" aria-label={`${data.title} on GitHub`} title="Code on GitHub">
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.58.23 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-                    </svg>
-                  </a>
-                ) : (
-                  <span class="arrow" aria-hidden="true">→</span>
-                )}
+                <a class="repo" href={data.repoUrl} target="_blank" rel="noopener noreferrer" aria-label={`${data.title} on GitHub`} title="Code on GitHub">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.58.23 2.75.12 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+                  </svg>
+                </a>
                 <div class="sub">
                   {data.award && <span class="award marker">{data.award}.</span>} {data.summary}
                 </div>
