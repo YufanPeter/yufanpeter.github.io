@@ -55,5 +55,8 @@ const ogImageUrl = new URL(PROFILE.ogImage, Astro.site);
       <p class="lede">{lede}</p>
       <slot />
     </main>
+    <script>
+      import '../scripts/draw';
+    </script>
   </body>
 </html>
